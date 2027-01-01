@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in · CrashDesk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <section class="auth-hero">
+      <div>
+        <div class="auth-brand"><span class="logo">CD</span> CrashDesk</div>
+        <h2>Every incident, reported while it&rsquo;s still fresh.</h2>
+        <p>CrashDesk gives fleet, facility, and field teams one place to log accidents, assign follow-ups, and keep safety records audit-ready.</p>
+        <ul class="hero-points">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            File reports from any site in under two minutes
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Route follow-ups by reporting center
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Role-based access for owners, admins, and members
+          </li>
+        </ul>
+      </div>
+      <div class="hero-foot">Accident &amp; incident reporting for fleets, facilities, and field teams.</div>
+    </section>
+
+    <section class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="lead">Sign in to your organization&rsquo;s CrashDesk workspace.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <div class="alert alert-error" id="login-client-error" hidden></div>
+      <form method="post" action="/login">
+        <label>Reporting center
+          <select name="scSelCen">
+            <option value="">Select a reporting center</option>
+            {% for c in centers %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+            <option value="admin" hidden>System Administrator</option>
+          </select>
+        </label>
+        <label>Work email
+          <input type="email" name="email" value="{{ email or '' }}" placeholder="you@company.com" autocomplete="email" />
+        </label>
+        <label>Password
+          <input type="password" name="password" placeholder="Enter your password" autocomplete="current-password" />
+        </label>
+        <button type="submit" class="btn-block">Sign in to CrashDesk</button>
+      </form>
+      <p class="auth-foot">New to CrashDesk? <a href="/register">Create an account</a></p>
+      <p class="auth-foot">Have an invitation? <a href="/accept-invite">Set your password</a></p>
+    </section>
+  </div>
+  <script src="/static/login.js"></script>
+</body>
+</html>

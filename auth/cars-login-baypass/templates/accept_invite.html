@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accept invitation · CrashDesk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-simple">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="logo">CD</span> CrashDesk</div>
+      {% if invite %}
+      <h1>Set your password</h1>
+      <p class="lead"><strong>{{ invite.org_name }}</strong> invited you to join as <strong>{{ invite.role }}</strong>. Choose a password to activate <strong>{{ invite.email }}</strong>.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="post" action="/accept-invite">
+        <input type="hidden" name="token" value="{{ token }}" />
+        <label>Full name
+          <input type="text" name="fullName" value="{{ form_name or invite.name }}" placeholder="Your full name" autocomplete="name" required />
+        </label>
+        <label>Work email
+          <input type="email" value="{{ invite.email }}" readonly />
+        </label>
+        <label>Password
+          <input type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required />
+        </label>
+        <label>Confirm password
+          <input type="password" name="confirmPassword" placeholder="Type your password again" autocomplete="new-password" minlength="8" required />
+        </label>
+        <button type="submit" class="btn-block">Activate my account</button>
+      </form>
+      {% else %}
+      <h1>Accept your invitation</h1>
+      <p class="lead">Paste the invitation code from your invitation email to choose your password and activate your account.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="get" action="/accept-invite">
+        <label>Invitation code
+          <input type="text" name="token" value="{{ token or '' }}" placeholder="Paste your invitation code" autocomplete="off" required />
+        </label>
+        <button type="submit" class="btn-block">Continue</button>
+      </form>
+      {% endif %}
+      <p class="auth-foot">Already activated? <a href="/login">Sign in</a></p>
+    </div>
+  </div>
+</body>
+</html>

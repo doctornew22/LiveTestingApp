@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Search — {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Search</h1>
+    <p class="muted">
+      Search incident reports, team members{% if role in ('owner', 'admin') %}, API keys{% endif %}{% if role == 'owner' %}, and invoices{% endif %} in {{ current_org.name }}.
+    </p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" action="/search" class="inline-form search-form">
+    <input type="search" name="q" placeholder="Search reports, people, keys…" value="{{ q or '' }}" aria-label="Search" />
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+</div>
+
+{% if q %}
+<p class="muted">Results for <strong>&ldquo;{{ q }}&rdquo;</strong> in {{ current_org.name }}.</p>
+
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Incident reports <span class="muted">({{ report_hits|length }})</span></h2>
+  </div>
+  {% if report_hits %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Reference</th><th>Incident</th><th>Location</th><th>Severity</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for r in report_hits %}
+        <tr>
+          <td><code>{{ r.ref_no }}</code></td>
+          <td>{{ r.title }}<span class="sub">{{ r.category }}</span></td>
+          <td>{{ r.location }}</td>
+          <td><span class="tag tag-{{ r.severity }}">{{ r.severity }}</span></td>
+          <td><span class="tag tag-{{ r.status }}">{{ r.status.replace('_', ' ') }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted card-pad">No matching incident reports.</p>
+  {% endif %}
+</div>
+
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Team members <span class="muted">({{ member_hits|length }})</span></h2>
+  </div>
+  {% if member_hits %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+      <tbody>
+        {% for m in member_hits %}
+        <tr>
+          <td>{{ m.name }}</td>
+          <td>{{ m.email }}</td>
+          <td><span class="tag tag-{{ m.role }} role-badge">{{ m.role }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted card-pad">No matching team members.</p>
+  {% endif %}
+</div>
+
+{% if role in ('owner', 'admin') %}
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>API keys <span class="muted">({{ key_hits|length }})</span></h2>
+  </div>
+  {% if key_hits %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Key</th><th>Created</th></tr></thead>
+      <tbody>
+        {% for k in key_hits %}
+        <tr>
+          <td>{{ k.name }}</td>
+          <td><code class="key-mask">{{ k.key[:12] }}&bull;&bull;&bull;&bull;{{ k.key[-4:] }}</code></td>
+          <td class="muted">{{ k.created_at|relative_time }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted card-pad">No matching API keys.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if role == 'owner' %}
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Invoices <span class="muted">({{ invoice_hits|length }})</span></h2>
+  </div>
+  {% if invoice_hits %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Number</th><th>Status</th><th class="num">Amount</th><th>Issued</th></tr></thead>
+      <tbody>
+        {% for i in invoice_hits %}
+        <tr>
+          <td><code>{{ i.inv_no }}</code></td>
+          <td><span class="tag tag-{{ i.status }}">{{ i.status }}</span></td>
+          <td class="num">{{ i.amount_cents|money }}</td>
+          <td class="muted">{{ i.issued_at|relative_time }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted card-pad">No matching invoices.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <strong>Start searching your workspace</strong>
+    Search by report reference, incident title, location, teammate name, email, or API key name.
+  </div>
+</div>
+{% endif %}
+{% endblock %}

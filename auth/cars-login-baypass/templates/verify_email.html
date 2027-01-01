@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verify email · CrashDesk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-simple">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="logo">CD</span> CrashDesk</div>
+      <h1>Check your inbox</h1>
+      <p class="lead">We sent a 6-digit verification code to <strong>{{ email }}</strong>. Enter it below to activate your account.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      {% if notice %}<div class="alert alert-info">{{ notice }}</div>{% endif %}
+      <form method="post" action="/verify-email">
+        <label>Verification code
+          <input type="text" name="code" required maxlength="6" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code" />
+        </label>
+        <button type="submit" class="btn-block">Verify &amp; continue</button>
+      </form>
+      <p class="auth-foot">Wrong address? <a href="/register">Start over</a>.</p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mail — Inbox</title>
+  <style>
+    body {
+      background: #f3f4f6;
+      color: #1f2328;
+      font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    h1 { font-size: 18px; margin-bottom: 4px; }
+    .sub { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+    form.filter { margin-bottom: 20px; display: flex; gap: 8px; }
+    form.filter input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    form.filter button {
+      padding: 7px 14px;
+      border: none;
+      background: #4f46e5;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .msg {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .msg .meta { font-size: 12px; color: #6b7280; margin-bottom: 6px; }
+    .msg .subject { font-weight: 600; margin-bottom: 6px; }
+    .msg .body { white-space: pre-wrap; font-size: 14px; }
+    .otp {
+      display: inline-block;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 20px;
+      letter-spacing: 3px;
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 5px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+    .empty { color: #9ca3af; font-size: 14px; padding: 30px 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>Mock Inbox</h1>
+  <div class="sub">
+    This is a local test mailbox — nothing here goes over real email.
+    Showing {{ 'messages to ' + filter_address if filter_address else 'every message sent by this lab' }}.
+  </div>
+
+  <form class="filter" method="get">
+    <input type="text" name="to" placeholder="filter by address, e.g. alice@acme.test" value="{{ filter_address }}" />
+    <button type="submit">Filter</button>
+  </form>
+
+  {% if not messages %}
+    <div class="empty">No messages yet.</div>
+  {% endif %}
+
+  {% for m in messages %}
+    <div class="msg">
+      <div class="meta">to: {{ m.to }}</div>
+      <div class="subject">{{ m.subject }}</div>
+      <div class="body">{{ m.body }}</div>
+      {% if m.code %}<div class="otp">{{ m.code }}</div>{% endif %}
+    </div>
+  {% endfor %}
+
+  <script>
+    // Light auto-refresh so a newly sent code shows up without a manual reload.
+    setTimeout(() => location.reload(), 4000);
+  </script>
+</body>
+</html>

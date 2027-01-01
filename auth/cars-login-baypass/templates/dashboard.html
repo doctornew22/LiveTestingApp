@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ current_org.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">Welcome back, {{ current_user.name }}. Here&rsquo;s a snapshot of {{ current_org.name }}.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/activity">View activity</a>
+  </div>
+</div>
+
+{% if current_user.is_platform_admin %}
+<div class="console-banner">
+  <div>
+    <h2>Operations console</h2>
+    <p>Platform-level operations tools and console credentials for the CrashDesk Operations team.</p>
+  </div>
+  <div class="btn-row">
+    <span class="console-code">{{ current_user.console_ref }}</span>
+    <a class="btn btn-primary" href="/admin/console">Open admin console</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">Open reports</div>
+    <div class="stat-value">{{ open_count }}</div>
+    <div class="stat-foot">Awaiting review or follow-up</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Reports last 30 days</div>
+    <div class="stat-value">{{ month_count }}</div>
+    <div class="stat-foot">New incidents logged by your team</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Team members</div>
+    <div class="stat-value">{{ team_count }}</div>
+    <div class="stat-foot">People in {{ current_org.name }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Unread notifications</div>
+    <div class="stat-value">{{ unread }}</div>
+    <div class="stat-foot"><a href="/notifications">Review notifications</a></div>
+  </div>
+</div>
+
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Recent incident reports</h2>
+    <a class="btn btn-ghost btn-sm" href="/search?q=RPT">Browse all</a>
+  </div>
+  {% if reports %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Incident</th>
+          <th>Location</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Occurred</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td class="nowrap"><code>{{ r.ref_no }}</code></td>
+          <td>
+            {{ r.title }}
+            <span class="sub">{{ r.category }} &middot; {{ r.reported_by }}</span>
+          </td>
+          <td>{{ r.location }}</td>
+          <td><span class="tag tag-{{ r.severity }}">{{ r.severity }}</span></td>
+          <td><span class="tag tag-{{ r.status }}">{{ r.status.replace('_', ' ') }}</span></td>
+          <td class="nowrap muted">{{ r.occurred_at|relative_time }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>No incident reports yet</strong>
+    Reports filed by your team will appear here.
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Notifications</h2>
+    <a class="btn btn-ghost btn-sm" href="/notifications">Open inbox</a>
+  </div>
+  {% if unread %}
+  <p>You have <strong>{{ unread }}</strong> unread notification{{ 's' if unread != 1 else '' }} waiting for you.</p>
+  {% else %}
+  <p class="muted">You&rsquo;re all caught up.</p>
+  {% endif %}
+  <div class="card-foot muted">
+    Signed in as <span class="role-badge">{{ current_membership.role }}</span> &middot; {{ current_user.email }}
+  </div>
+</div>
+{% endblock %}

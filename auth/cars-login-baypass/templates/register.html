@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create account · CrashDesk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <section class="auth-hero">
+      <div>
+        <div class="auth-brand"><span class="logo">CD</span> CrashDesk</div>
+        <h2>Set up your safety reporting workspace.</h2>
+        <p>Create an organization in seconds, verify your work email, and start logging incidents right away.</p>
+        <ul class="hero-points">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            One workspace per organization, with you as owner
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Email verification keeps sign-ups clean
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Invite teammates and assign roles later
+          </li>
+        </ul>
+      </div>
+      <div class="hero-foot">Accident &amp; incident reporting for fleets, facilities, and field teams.</div>
+    </section>
+
+    <section class="auth-card">
+      <h1>Create your account</h1>
+      <p class="lead">We&rsquo;ll email you a one-time code to verify your address.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="post" action="/register">
+        <label>Full name
+          <input type="text" name="name" value="{{ name or '' }}" placeholder="Jordan Rivera" autocomplete="name" required />
+        </label>
+        <label>Work email
+          <input type="email" name="email" value="{{ email or '' }}" placeholder="you@company.com" autocomplete="email" required />
+        </label>
+        <label>Company / organization
+          <input type="text" name="org_name" value="{{ org_name or '' }}" placeholder="Acme Fleet Services" autocomplete="organization" required />
+        </label>
+        <label>Password
+          <input type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8" />
+        </label>
+        <button type="submit" class="btn-block">Create account</button>
+      </form>
+      <p class="auth-foot">Already have an account? <a href="/login">Sign in</a></p>
+      <p class="auth-foot">Invited to an existing team? <a href="/accept-invite">Accept your invitation</a></p>
+    </section>
+  </div>
+</body>
+</html>

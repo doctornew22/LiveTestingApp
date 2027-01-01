@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Team — {{ current_org.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Team members</h1>
+    <p class="muted">{{ members|length }} member{{ 's' if members|length != 1 else '' }} in {{ current_org.name }}.</p>
+  </div>
+  {% if role in ('owner', 'admin') %}
+  <div class="page-actions">
+    <button type="button" class="btn btn-primary" id="open-invite-btn">Invite member</button>
+  </div>
+  {% endif %}
+</div>
+
+{% if notice %}<div class="notice-banner">{{ notice }}</div>{% endif %}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+<div class="card card-flush">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Role</th>
+          <th>Status</th>
+          {% if role in ('owner', 'admin') %}<th>Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in members %}
+        <tr>
+          <td>
+            <strong>{{ m.name }}</strong>
+            <span class="sub">{{ m.email }}</span>
+          </td>
+          <td><span class="tag tag-{{ m.role }} role-badge">{{ m.role }}</span></td>
+          <td>
+            {% if m.pending_invite %}
+            <span class="tag tag-invited">Invited</span>
+            {% else %}
+            <span class="tag tag-active">Active</span>
+            {% endif %}
+          </td>
+          {% if role in ('owner', 'admin') %}
+          <td>
+            {% if m.role == 'owner' %}
+            <span class="muted small">Organization owner</span>
+            {% else %}
+            <div class="btn-row">
+              {% if m.pending_invite %}
+              <form class="inline-form" action="/team/resend-invite" method="post">
+                <input type="hidden" name="user_id" value="{{ m.user_id }}" />
+                <button type="submit" class="btn btn-secondary btn-sm">Resend invite</button>
+              </form>
+              {% endif %}
+              {% if role == 'owner' %}
+              <form class="inline-form role-form" action="/team/role" method="post">
+                <input type="hidden" name="user_id" value="{{ m.user_id }}" />
+                <select name="role" aria-label="Role for {{ m.name }}">
+                  <option value="admin" {% if m.role == 'admin' %}selected{% endif %}>Admin</option>
+                  <option value="member" {% if m.role == 'member' %}selected{% endif %}>Member</option>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Update role</button>
+              </form>
+              {% endif %}
+              {% if role == 'owner' or (role == 'admin' and m.role == 'member') %}
+              <form class="inline-form js-confirm" action="/team/remove" method="post"
+                    data-confirm-title="Remove team member"
+                    data-confirm-message="Remove {{ m.name }} from {{ current_org.name }}? They will lose access immediately.">
+                <input type="hidden" name="user_id" value="{{ m.user_id }}" />
+                <button type="submit" class="btn btn-ghost btn-sm danger-text">Remove</button>
+              </form>
+              {% endif %}
+            </div>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if role in ('owner', 'admin') %}
+<div class="modal-backdrop" id="invite-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title">
+    <div class="modal-head">
+      <h2 id="invite-modal-title">Invite team member</h2>
+      <button type="button" class="modal-close" data-close-modal="invite-modal" aria-label="Close">&times;</button>
+    </div>
+    <form method="post" action="/team/invite">
+      <div class="modal-body">
+        <label>Full name
+          <input type="text" name="name" placeholder="Alex Morgan" required />
+        </label>
+        <label>Work email
+          <input type="email" name="email" placeholder="alex@company.com" required />
+        </label>
+        <label>Role
+          <select name="role">
+            <option value="member">Member &mdash; view reports and team roster</option>
+            <option value="admin">Admin &mdash; manage reports, keys, and settings</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal="invite-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add to team</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="modal-backdrop" id="confirm-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-head">
+      <h2 id="confirm-modal-title">Confirm action</h2>
+      <button type="button" class="modal-close" data-close-modal="confirm-modal" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-modal-message" class="muted">Are you sure?</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-secondary" data-close-modal="confirm-modal">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirm-ok-btn">Remove</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/team.js"></script>
+{% endblock %}
