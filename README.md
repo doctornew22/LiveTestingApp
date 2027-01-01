@@ -24,7 +24,7 @@ Every folder that has a `start.py` works on its own. If a lab has a `README.md` 
 
 Clone it with Git:
 ```sh
-git clone [https://github.com/doctornew22/LiveTestingApp.git](https://github.com/doctornew22/LiveTestingApp.git)
+git clone https://github.com/doctornew22/LiveTestingApp.git
 cd LiveTestingApp
 ```
 
