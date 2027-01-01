@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cache manager · Active requests · RelayDeck</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="internal-page">
+  <header class="internal-top">
+    <div class="internal-brand">
+      <span class="logo">RD</span>
+      <div>
+        <strong>RelayDeck</strong>
+        <span>Internal gateway diagnostics</span>
+      </div>
+    </div>
+    <span class="tag tag-enabled">gateway runtime</span>
+  </header>
+
+  <main class="internal-wrap">
+    <div class="page-head">
+      <div>
+        <h1>Cache manager &mdash; active requests</h1>
+        <p class="muted">Simulated live view of the forward-proxy cache manager: active client requests, file descriptors, peer cache nodes, and in-memory object addresses.</p>
+      </div>
+      <div class="page-actions">
+        <span class="tag tag-online">service up</span>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Active requests</div>
+        <div class="stat-value">{{ snapshot.active_requests }}</div>
+        <div class="stat-foot">Currently being served</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Open file descriptors</div>
+        <div class="stat-value">{{ snapshot.open_fds }}</div>
+        <div class="stat-foot">Across gateway workers</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In-memory objects</div>
+        <div class="stat-value">{{ "{:,}".format(snapshot.memory_objects) }}</div>
+        <div class="stat-foot">{{ snapshot.pool.storage_mb }} MB storage</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cache hit ratio</div>
+        <div class="stat-value">80.7%</div>
+        <div class="stat-foot">{{ "{:,}".format(snapshot.pool.hits) }} hits / {{ "{:,}".format(snapshot.pool.misses) }} misses</div>
+      </div>
+    </div>
+
+    <div class="card card-flush">
+      <div class="card-head">
+        <h2>Active client requests</h2>
+        <span class="muted small">Snapshot {{ snapshot.generated_at }}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Client</th>
+              <th>User</th>
+              <th>Request</th>
+              <th>Status</th>
+              <th class="num">Bytes</th>
+              <th>Age</th>
+              <th>In-memory address</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in snapshot.requests %}
+            <tr>
+              <td><code>{{ r.id }}</code></td>
+              <td><code>{{ r.client }}</code></td>
+              <td>{{ r.user }}</td>
+              <td><code>{{ r.method }} {{ r.host }}{{ r.path }}</code></td>
+              <td><span class="tag tag-{{ 'online' if r.status == '200' else 'degraded' }}">{{ r.status }}</span></td>
+              <td class="num">{{ "{:,}".format(r.bytes) }}</td>
+              <td class="nowrap muted">{{ r.age }}</td>
+              <td><code>{{ r.object }}</code></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card card-flush">
+      <div class="card-head">
+        <h2>Peer cache nodes</h2>
+        <span class="muted small">ICP / cache digest neighbors</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Peer</th>
+              <th>Address</th>
+              <th>State</th>
+              <th>RTT</th>
+              <th class="num">Requests routed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in snapshot.peers %}
+            <tr>
+              <td><strong><code>{{ p.name }}</code></strong></td>
+              <td><code>{{ p.address }}</code></td>
+              <td><span class="tag tag-{{ 'online' if p.state == 'UP' else 'offline' }}">{{ p.state }}</span></td>
+              <td class="muted">{{ p.rtt }}</td>
+              <td class="num">{{ "{:,}".format(p.requests) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card card-accent">
+      <div class="card-head">
+        <h2>Cache manager audit reference</h2>
+        <span class="tag">internal use</span>
+      </div>
+      <div class="secret-card">
+        <div>
+          <div class="secret-label">Cache manager audit reference</div>
+          <div class="secret-value">{{ settings.manager_archive_ref }}</div>
+        </div>
+        <span class="muted small">Archive identifier for internal cache-manager diagnostics.</span>
+      </div>
+      <div class="kv internal-kv">
+        <div class="k">Resolved request path</div><div><code>{{ request_view.path }}</code></div>
+        <div class="k">Gateway listener</div><div><code>{{ request_view.host }}:{{ request_view.port }}</code></div>
+        <div class="k">Process</div><div>RelayDeck Proxy 4.7.2-rd &middot; cache manager</div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Peer export · RelayDeck</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="internal-page">
+  <header class="internal-top">
+    <div class="internal-brand">
+      <span class="logo">RD</span>
+      <div>
+        <strong>RelayDeck</strong>
+        <span>Internal gateway diagnostics</span>
+      </div>
+    </div>
+    <span class="tag tag-enabled">gateway runtime</span>
+  </header>
+
+  <main class="internal-wrap">
+    <div class="page-head">
+      <div>
+        <h1>Peer export manifest</h1>
+        <p class="muted">Simulated export of neighbor cache digests and peer-node state from the platform gateway runtime.</p>
+      </div>
+      <div class="page-actions">
+        <span class="tag tag-online">export ready</span>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Peer nodes</div>
+        <div class="stat-value">{{ snapshot.totals.peers }}</div>
+        <div class="stat-foot">Included in this manifest</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Exported objects</div>
+        <div class="stat-value">{{ "{:,}".format(snapshot.totals.objects) }}</div>
+        <div class="stat-foot">Cache digest entries</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Manifest size</div>
+        <div class="stat-value">{{ (snapshot.totals.bytes / 1048576)|round(0)|int }} MB</div>
+        <div class="stat-foot">Uncompressed export</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Digest algorithm</div>
+        <div class="stat-value">SHA-256</div>
+        <div class="stat-foot">Truncated to 128 bits</div>
+      </div>
+    </div>
+
+    <div class="card card-flush">
+      <div class="card-head">
+        <h2>Export manifest</h2>
+        <span class="muted small">{{ snapshot.manifest_id }} &middot; format {{ snapshot.format_version }}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Peer node</th>
+              <th>Region</th>
+              <th>Address</th>
+              <th>Role</th>
+              <th>State</th>
+              <th>Cache digest</th>
+              <th class="num">Objects</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in snapshot.peers %}
+            <tr>
+              <td><strong><code>{{ p.name }}</code></strong></td>
+              <td>{{ p.region }}</td>
+              <td><code>{{ p.address }}</code></td>
+              <td>{{ p.role }}</td>
+              <td><span class="tag tag-{{ 'online' if p.state == 'UP' else 'degraded' }}">{{ p.state }}</span></td>
+              <td><code>{{ p.digest }}</code></td>
+              <td class="num">{{ "{:,}".format(p.objects) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-foot muted">Manifest generated at {{ snapshot.generated_at }} by the simulated RelayDeck Proxy 4.7.2-rd peer exporter.</div>
+    </div>
+
+    <div class="card card-accent">
+      <div class="card-head">
+        <h2>Peer export attestation</h2>
+        <span class="tag">internal use</span>
+      </div>
+      <div class="secret-card">
+        <div>
+          <div class="secret-label">Peer export attestation</div>
+          <div class="secret-value">{{ settings.peer_export_ref }}</div>
+        </div>
+        <span class="muted small">Attestation code attached to internal peer-export manifests.</span>
+      </div>
+      <div class="kv internal-kv">
+        <div class="k">Resolved request path</div><div><code>{{ request_view.path }}</code></div>
+        <div class="k">Gateway listener</div><div><code>{{ request_view.host }}:{{ request_view.port }}</code></div>
+        <div class="k">Exporter</div><div>RelayDeck Proxy 4.7.2-rd &middot; peer-export</div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

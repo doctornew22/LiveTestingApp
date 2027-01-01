@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in · RelayDeck</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <section class="auth-hero">
+      <div>
+        <div class="auth-brand"><span class="logo">RD</span> RelayDeck</div>
+        <h2>One control plane for your forward-proxy fleet.</h2>
+        <p>RelayDeck gives platform and infrastructure teams a single place to run gateway nodes, shape egress policy, and keep proxy operations audit-ready.</p>
+        <ul class="hero-points">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Manage managed gateway nodes across regions
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Define URL, domain, and path egress rules
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Role-based access for owners, admins, and members
+          </li>
+        </ul>
+      </div>
+      <div class="hero-foot">Managed forward-proxy fleets and egress policy control for engineering teams.</div>
+    </section>
+
+    <section class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="lead">Sign in to your organization&rsquo;s RelayDeck workspace.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="post" action="/login">
+        <label>Work email
+          <input type="email" name="email" value="{{ email or '' }}" placeholder="you@company.com" autocomplete="email" required />
+        </label>
+        <label>Password
+          <input type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn-block">Sign in to RelayDeck</button>
+      </form>
+      <p class="auth-foot">New to RelayDeck? <a href="/register">Create an account</a></p>
+    </section>
+  </div>
+</body>
+</html>

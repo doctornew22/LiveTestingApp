@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Billing — {{ current_org.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Billing</h1>
+    <p class="muted">Plan, invoices, and billing details for {{ current_org.name }}.</p>
+  </div>
+  <div class="page-actions">
+    <span class="tag tag-owner role-badge">Owner access</span>
+  </div>
+</div>
+
+<div class="card card-accent">
+  <div class="card-head">
+    <h2>Plan &amp; billing account</h2>
+    <span class="tag">{{ org.plan }}</span>
+  </div>
+  <div class="kv">
+    <div class="k">Current plan</div><div>{{ org.plan }}</div>
+    <div class="k">Billing interval</div><div>Monthly</div>
+    <div class="k">Account code</div><div><code>{{ org.account_code }}</code></div>
+    <div class="k">Billed to date</div><div>{{ total_cents|money }}</div>
+  </div>
+  <div class="section-title">Billing account reference</div>
+  <div class="secret-card">
+    <div>
+      <div class="secret-label">Billing account reference</div>
+      <div class="secret-value">{{ org.billing_ref }}</div>
+    </div>
+    <span class="muted small">Used by your finance team when reconciling RelayDeck invoices.</span>
+  </div>
+</div>
+
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Invoices</h2>
+    <span class="muted small">Total billed: <strong>{{ total_cents|money }}</strong></span>
+  </div>
+  {% if invoices %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Invoice number</th>
+          <th>Status</th>
+          <th class="num">Amount</th>
+          <th>Issued</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in invoices %}
+        <tr>
+          <td><code>{{ inv.inv_no }}</code></td>
+          <td><span class="tag tag-{{ inv.status }}">{{ inv.status }}</span></td>
+          <td class="num">{{ inv.amount_cents|money }}</td>
+          <td class="muted">{{ inv.issued_at|relative_time }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>No invoices yet</strong>
+    Invoices for your plan will appear here once the first billing cycle closes.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

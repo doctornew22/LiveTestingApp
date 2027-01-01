@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accept invitation · RelayDeck</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page auth-simple">
+  <section class="auth-card">
+    <div class="auth-brand"><span class="logo">RD</span> RelayDeck</div>
+    <h1>Join {{ org.name if org else 'your team' }}</h1>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    {% if invitation %}
+    <p class="lead">You were invited as <strong>{{ invitation.role }}</strong> for <strong>{{ invitation.email }}</strong>. Set a password to activate your account.</p>
+    <form method="post" action="/accept-invite">
+      <input type="hidden" name="token" value="{{ request.form.get('token') or request.args.get('token', '') }}" />
+      <label>Full name
+        <input type="text" name="name" value="{{ invitation.name }}" autocomplete="name" required />
+      </label>
+      <label>Password
+        <input type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8" />
+      </label>
+      <button type="submit" class="btn-block">Accept invitation</button>
+    </form>
+    {% endif %}
+    <p class="auth-foot"><a href="/login">Back to sign in</a></p>
+  </section>
+</body>
+</html>
