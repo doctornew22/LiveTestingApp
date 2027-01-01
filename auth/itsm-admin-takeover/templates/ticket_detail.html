@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.ref }} · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="/tickets">Tickets</a><span class="sep">/</span><span class="mono">{{ ticket.ref }}</span>
+</div>
+<div class="page-head">
+  <div>
+    <h1>{{ ticket.subject }}</h1>
+    <p class="page-subtitle">
+      <span class="badge {{ ticket.status|badge }}">{{ ticket.status }}</span>
+      <span class="badge {{ ticket.priority|badge }}">{{ ticket.priority }}</span>
+      · Opened {{ ticket.created_at|reltime }} by {{ ticket.requester_name or 'Unknown' }}
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/tickets">Back to tickets</a>
+  </div>
+</div>
+
+<div class="grid grid-main-side">
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Conversation</h2>
+        <span class="badge badge-plain">{{ comments|length }} {{ 'entry' if comments|length == 1 else 'entries' }}</span>
+      </div>
+      <div class="card-body">
+        <div class="comment">
+          <span class="avatar avatar-sm">{{ (ticket.requester_name or 'U')|initials }}</span>
+          <div class="comment-body">
+            <div class="comment-head">
+              <strong>{{ ticket.requester_name or 'Requester' }}</strong>
+              <time title="{{ ticket.created_at }}">{{ ticket.created_at|reltime }}</time>
+              <span class="badge badge-accent badge-plain">Requester</span>
+            </div>
+            <p>{{ ticket.description or 'No description was provided.' }}</p>
+          </div>
+        </div>
+        {% for c in comments %}
+        <div class="comment">
+          <span class="avatar avatar-sm">{{ (c.author_name or 'U')|initials }}</span>
+          <div class="comment-body">
+            <div class="comment-head">
+              <strong>{{ c.author_name or 'User' }}</strong>
+              <time title="{{ c.created_at }}">{{ c.created_at|reltime }}</time>
+            </div>
+            <p>{{ c.body }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="card-footer">
+        <form method="post" action="/tickets/{{ ticket.id }}/comment" class="stack w-full">
+          <label for="ticket-comment">Add a reply</label>
+          <textarea id="ticket-comment" name="body" rows="3" required placeholder="Share an update or ask a question…"></textarea>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add comment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Ticket details</h2></div>
+      <div class="card-body">
+        <dl class="kv">
+          <dt>Reference</dt>
+          <dd class="mono">{{ ticket.ref }}</dd>
+          <dt>Organization</dt>
+          <dd>{{ ticket.org_name }}</dd>
+          <dt>Requester</dt>
+          <dd>{{ ticket.requester_name or '—' }}<br /><span class="small">{{ ticket.requester_email or '' }}</span></dd>
+          {% if current_role in ['owner', 'admin', 'agent'] %}
+          <dt>Personnel ID</dt>
+          <dd class="mono">{{ ticket.personnel_id or '—' }}</dd>
+          {% endif %}
+          <dt>Category</dt>
+          <dd>{{ ticket.category }}</dd>
+          <dt>Assignee</dt>
+          <dd>{{ ticket.assignee_name or 'Unassigned' }}</dd>
+          <dt>Opened</dt>
+          <dd>{{ ticket.created_at|fmdate }} <span class="muted small">({{ ticket.created_at|reltime }})</span></dd>
+          <dt>Last update</dt>
+          <dd>{{ ticket.updated_at|reltime }}</dd>
+        </dl>
+        {% if current_role in ['owner', 'admin', 'agent'] and ticket.internal_notes %}
+        <div class="notice mt-16">
+          <strong>Internal notes</strong><br />{{ ticket.internal_notes }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if current_role in ['owner', 'admin', 'agent'] %}
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Manage ticket</h2>
+          <p class="card-sub">Staff-only controls and internal notes</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="post" action="/tickets/{{ ticket.id }}/update">
+          <div class="field">
+            <label for="manage-status">Status</label>
+            <select id="manage-status" name="status">
+              {% for s in ticket_statuses %}<option value="{{ s }}" {{ 'selected' if ticket.status == s }}>{{ s }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="manage-priority">Priority</label>
+            <select id="manage-priority" name="priority">
+              {% for p in ticket_priorities %}<option value="{{ p }}" {{ 'selected' if ticket.priority == p }}>{{ p }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="manage-assignee">Assignee</label>
+            <select id="manage-assignee" name="assignee_id">
+              <option value="">Unassigned</option>
+              {% for m in members if m.role in ['owner', 'admin', 'agent'] %}
+              <option value="{{ m.id }}" {{ 'selected' if ticket.assignee_id == m.id }}>{{ m.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="manage-notes">Internal notes</label>
+            <textarea id="manage-notes" name="internal_notes" rows="3" placeholder="Staff-only context for this ticket">{{ ticket.internal_notes or '' }}</textarea>
+            <span class="field-hint">Hidden from requesters.</span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Save changes</button>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="notice">Only service desk staff can change the status, priority, assignment, or internal notes on this request. You can still reply in the conversation above.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

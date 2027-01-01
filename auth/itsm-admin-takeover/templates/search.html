@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Search · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Search</h1>
+    <p class="page-subtitle">Find tickets, knowledge articles, and teammates across {{ current_org.name }}</p>
+  </div>
+</div>
+
+<div class="card mb-16">
+  <div class="card-body">
+    <form method="get" action="/search" class="toolbar mb-0">
+      <div class="search-box search-box-wide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="Search tickets, articles, and people…" aria-label="Search workspace" />
+      </div>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </div>
+</div>
+
+{% if not q %}
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Search your workspace</h2></div>
+  <div class="card-body">
+    <p class="small mb-8">Search covers ticket references, subjects, and descriptions{% if current_role in ['owner', 'admin', 'agent'] %}, knowledge articles visible to your role, and team member names and emails{% else %} and public knowledge articles{% endif %}.</p>
+    <h3 class="section-label">Try one of these</h3>
+    <div class="page-actions">
+      <a class="chip" href="/search?q=VPN">VPN</a>
+      <a class="chip" href="/search?q=access">access</a>
+      <a class="chip" href="/search?q=MFA">MFA</a>
+      <a class="chip" href="/search?q=printer">printer</a>
+      <a class="chip" href="/search?q=kiosk">kiosk</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="section-label">{{ tickets|length + articles|length + members|length }} result{{ '' if (tickets|length + articles|length + members|length) == 1 else 's' }} for “{{ q }}”</div>
+
+{% if not tickets and not articles and not members %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></div>
+    <strong>No matches for “{{ q }}”</strong>
+    <p>Try a shorter phrase, a ticket reference like TL-2041, or browse the <a href="/tickets">ticket queue</a> and <a href="/kb">knowledge base</a>.</p>
+  </div>
+</div>
+{% endif %}
+
+{% if tickets %}
+<div class="card mb-16">
+  <div class="card-header">
+    <h2 class="card-title">Tickets</h2>
+    <span class="badge badge-plain">{{ tickets|length }} found</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Ticket</th><th>Subject</th><th>Requester</th><th>Priority</th><th>Status</th><th class="right">Updated</th></tr></thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td class="mono nowrap"><a href="/tickets/{{ t.id }}">{{ t.ref }}</a></td>
+          <td><span class="cell-main"><a href="/tickets/{{ t.id }}">{{ t.subject }}</a></span></td>
+          <td class="nowrap">{{ t.requester_name or '—' }}</td>
+          <td><span class="badge {{ t.priority|badge }}">{{ t.priority }}</span></td>
+          <td><span class="badge {{ t.status|badge }}">{{ t.status }}</span></td>
+          <td class="right nowrap muted">{{ t.updated_at|reltime }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if articles %}
+<div class="card mb-16">
+  <div class="card-header">
+    <h2 class="card-title">Knowledge base</h2>
+    <span class="badge badge-plain">{{ articles|length }} found</span>
+  </div>
+  <div class="card-body">
+    <div class="grid grid-2">
+      {% for a in articles %}
+      <div class="card">
+        <div class="card-body">
+          <div class="mb-8"><span class="badge {{ a.visibility|badge }}">{{ a.visibility }}</span> <span class="chip">{{ a.category }}</span></div>
+          <h3 class="mb-6"><a href="/kb/{{ a.id }}">{{ a.title }}</a></h3>
+          <p class="small mb-0">{{ a.body[:150] }}{% if a.body|length > 150 %}…{% endif %}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% if members %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Team members</h2>
+    <span class="badge badge-plain">{{ members|length }} found</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Member</th><th>Role</th><th>Job title</th><th>Personnel ID</th></tr></thead>
+      <tbody>
+        {% for m in members %}
+        <tr>
+          <td>
+            <div class="person">
+              <span class="avatar avatar-sm">{{ m.name|initials }}</span>
+              <div>
+                <div class="person-name">{{ m.name }}</div>
+                <div class="person-sub">{{ m.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge {{ m.role|badge }}">{{ role_labels.get(m.role, m.role) }}</span></td>
+          <td>{{ m.title or '—' }}</td>
+          <td class="mono">{{ m.personnel_id or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Activity log · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Activity log</h1>
+    <p class="page-subtitle">Audit trail for {{ current_org.name }} · {{ entries|length }} recent entries</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Workspace events</h2>
+      <p class="card-sub">Sign-ins, ticket changes, invitations, exports, and key management</p>
+    </div>
+  </div>
+  {% if entries %}
+  {% set has_ip = entries|selectattr('ip')|list|length > 0 %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>When</th><th>User</th><th>Action</th><th>Detail</th>{% if has_ip %}<th>IP address</th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+        <tr>
+          <td class="nowrap">
+            <div class="cell-main">{{ e.created_at|reltime }}</div>
+            <div class="cell-sub">{{ e.created_at }}</div>
+          </td>
+          <td>
+            <div class="person">
+              <span class="avatar avatar-sm">{{ (e.user_name or 'System')|initials }}</span>
+              <div>
+                <div class="person-name">{{ e.user_name or 'System' }}</div>
+                <div class="person-sub">{{ e.user_email or '—' }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="cell-main">{{ e.action }}</span></td>
+          <td class="muted">{{ e.detail or '—' }}</td>
+          {% if has_ip %}<td class="mono nowrap">{{ e.ip or '—' }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg></div>
+    <strong>No activity recorded yet</strong>
+    <p>Sign-ins, ticket updates, and administrative changes will appear here as your team works.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

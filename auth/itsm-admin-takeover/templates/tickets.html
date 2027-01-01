@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ 'My requests' if is_member else 'Tickets' }} · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ 'My requests' if is_member else 'Tickets' }}</h1>
+    <p class="page-subtitle">{{ tickets|length }} {{ 'request' if tickets|length == 1 else 'requests' }}{% if status %} with status {{ status }}{% endif %}{% if q %} matching “{{ q }}”{% endif %} · {{ current_org.name }}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="/tickets/new">New ticket</a>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="pill-tabs" role="tablist" aria-label="Filter by status">
+    <a href="/tickets{% if q %}?q={{ q|urlencode }}{% endif %}" class="{{ 'active' if not status }}">All</a>
+    {% for s in ticket_statuses %}
+    <a href="/tickets?status={{ s|urlencode }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{{ 'active' if status == s }}">{{ s }}</a>
+    {% endfor %}
+  </div>
+  <form method="get" action="/tickets" class="toolbar mb-0">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}" />{% endif %}
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      <input type="search" name="q" value="{{ q }}" placeholder="Search tickets…" aria-label="Search tickets" />
+    </div>
+    <button type="submit" class="btn btn-secondary">Search</button>
+    {% if status or q %}<a class="btn btn-ghost" href="/tickets">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  {% if tickets %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Ticket</th>
+          <th>Subject</th>
+          <th>Requester</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Assignee</th>
+          <th class="right">Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td class="mono nowrap"><a href="/tickets/{{ t.id }}">{{ t.ref }}</a></td>
+          <td><span class="cell-main"><a href="/tickets/{{ t.id }}">{{ t.subject }}</a></span></td>
+          <td class="nowrap">{{ t.requester_name or '—' }}</td>
+          <td><span class="badge {{ t.priority|badge }}">{{ t.priority }}</span></td>
+          <td><span class="badge {{ t.status|badge }}">{{ t.status }}</span></td>
+          <td class="nowrap">{{ t.assignee_name or 'Unassigned' }}</td>
+          <td class="right nowrap muted" title="{{ t.updated_at }}">{{ t.updated_at|reltime }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/><path d="M9 9h6M9 13h4"/></svg></div>
+    <strong>No tickets match these filters</strong>
+    <p>{% if status or q %}Try clearing the filters, or{% else %}When someone files a request it will show up here.{% endif %} create a new ticket for your team.</p>
+    <p class="mt-8"><a class="btn btn-primary btn-sm" href="/tickets/new">New ticket</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

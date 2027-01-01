@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Billing · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Billing</h1>
+    <p class="page-subtitle">Plan, seats, and invoices for {{ current_org.name }}</p>
+  </div>
+  <div class="page-actions">
+    <span class="badge badge-accent badge-lg">{{ current_org.plan }} plan</span>
+  </div>
+</div>
+
+<div class="grid grid-4 mb-16">
+  <div class="card stat-card">
+    <span class="stat-label">Current plan</span>
+    <span class="stat-value">{{ current_org.plan }}</span>
+    <span class="stat-meta">Billed monthly to {{ current_org.billing_email }}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Seats used</span>
+    <span class="stat-value">{{ seats_used }} <span class="muted text-15 fw-500">/ {{ current_org.seats }}</span></span>
+    <span class="stat-meta">{{ current_org.seats - seats_used }} seats available</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Latest invoice</span>
+    <span class="stat-value text-21">{{ invoices[0].amount_cents|money if invoices else '—' }}</span>
+    <span class="stat-meta">{% if invoices %}{{ invoices[0].number }} · {{ invoices[0].status }}{% else %}No invoices yet{% endif %}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Billing cycle</span>
+    <span class="stat-value text-21">Monthly</span>
+    <span class="stat-meta">Invoices issued on the 1st</span>
+  </div>
+</div>
+
+<div class="grid grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Invoice history</h2>
+        <p class="card-sub">All invoices issued for this workspace</p>
+      </div>
+    </div>
+    {% if invoices %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Invoice</th><th>Billing period</th><th>Issued</th><th class="right">Amount</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for inv in invoices %}
+          <tr>
+            <td class="mono nowrap">{{ inv.number }}</td>
+            <td>{{ inv.period }}</td>
+            <td class="nowrap muted">{{ inv.issued_at|fmdate }}</td>
+            <td class="right nowrap"><strong>{{ inv.amount_cents|money }}</strong></td>
+            <td><span class="badge {{ inv.status|badge }}">{{ inv.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+      <strong>No invoices yet</strong>
+      <p>Invoices appear here after your first billing cycle closes.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Seat usage</h2></div>
+      <div class="card-body">
+        {% set pct = ((seats_used / current_org.seats * 100)|round|int) if current_org.seats else 0 %}
+        <div class="auth-meta-row mb-6">
+          <span class="muted">{{ seats_used }} of {{ current_org.seats }} seats assigned</span>
+          <strong>{{ pct }}%</strong>
+        </div>
+        <div class="progress mb-16"><span style="width: {{ pct }}%"></span></div>
+        <p class="small mb-0">Every active member, admin, agent, and requester counts toward your seat total. Need more seats? Contact your Trueline account manager.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Billing contact</h2></div>
+      <div class="card-body">
+        <dl class="kv">
+          <dt>Organization</dt>
+          <dd>{{ current_org.name }}</dd>
+          <dt>Billing email</dt>
+          <dd>{{ current_org.billing_email }}</dd>
+          <dt>Plan</dt>
+          <dd>{{ current_org.plan }}</dd>
+          <dt>Customer since</dt>
+          <dd>{{ current_org.created_at|fmdate }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

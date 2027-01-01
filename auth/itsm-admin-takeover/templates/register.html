@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create your workspace · Trueline Service Desk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <div class="brand">
+        <span class="brand-mark">TL</span>
+        <span>Trueline Service Desk</span>
+      </div>
+      <div>
+        <h2>Stand up your service desk in minutes.</h2>
+        <p>Create a Trueline workspace for your IT team, invite agents and requesters, and start tracking every request from intake to resolution.</p>
+        <ul class="auth-points">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Guided onboarding with email verification in the mock inbox</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Invite your team as admins, agents, or requesters at any time</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Transparent seat-based billing with monthly invoices</span>
+          </li>
+        </ul>
+      </div>
+      <div class="aside-foot">Trueline Software, Inc. · Local demo workspace</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-inline-brand">
+          <span class="brand-mark">TL</span>
+          <span>Trueline Service Desk</span>
+        </div>
+        <h1>Create your workspace</h1>
+        <p class="auth-sub">You'll verify your work email with a 6-digit code before your organization goes live.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="flash-stack">
+            {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" action="/register" class="stack" novalidate>
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input id="reg-name" type="text" name="name" value="{{ form.name }}" required autocomplete="name" placeholder="Alex Morgan" />
+          </div>
+          <div class="field">
+            <label for="reg-email">Work email</label>
+            <input id="reg-email" type="email" name="email" value="{{ form.email }}" required autocomplete="email" placeholder="you@company.com" />
+          </div>
+          <div class="field">
+            <label for="reg-org">Organization name</label>
+            <input id="reg-org" type="text" name="org_name" value="{{ form.org_name }}" required placeholder="Acme Support Team" />
+            <span class="field-hint">Shown across your workspace and on invoices.</span>
+          </div>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
+            <span class="field-hint">Use at least 8 characters. Demo workspaces stay local to this machine.</span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Create workspace</button>
+        </form>
+
+        <div class="divider">Already set up?</div>
+        <p class="auth-foot">Sign in from <a href="/login">the sign-in page</a>.</p>
+        <p class="auth-foot">Joining a team? <a href="/accept-invite">Accept your invitation</a>.</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

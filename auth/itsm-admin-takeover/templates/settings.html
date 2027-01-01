@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Settings · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Account settings</h1>
+    <p class="page-subtitle">Manage your workspace preferences and sign-in password</p>
+  </div>
+</div>
+
+<div class="grid grid-main-side">
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Workspace preferences</h2>
+          <p class="card-sub">Applied to your account only</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="post" action="/settings/update">
+          <div class="field-row">
+            <div class="field">
+              <label for="set-timezone">Timezone</label>
+              <select id="set-timezone" name="timezone">
+                {% for tz in timezones %}<option value="{{ tz }}" {{ 'selected' if prefs.timezone == tz }}>{{ tz }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="set-language">Language</label>
+              <select id="set-language" name="language">
+                {% for lang in languages %}<option value="{{ lang }}" {{ 'selected' if prefs.language == lang }}>{{ lang }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="set-density">Table density</label>
+            <select id="set-density" name="density">
+              <option value="comfortable" {{ 'selected' if prefs.density == 'comfortable' }}>Comfortable</option>
+              <option value="compact" {{ 'selected' if prefs.density == 'compact' }}>Compact</option>
+            </select>
+          </div>
+
+          <h3 class="section-label mt-16">Email notifications</h3>
+          <div class="check-row">
+            <input id="set-email-notifications" type="checkbox" name="email_notifications" {{ 'checked' if prefs.email_notifications }} />
+            <label class="check-text" for="set-email-notifications">
+              <strong>Ticket and mention alerts</strong>
+              <span>Notify me when a ticket I follow changes status or someone replies.</span>
+            </label>
+          </div>
+          <div class="check-row">
+            <input id="set-weekly-digest" type="checkbox" name="weekly_digest" {{ 'checked' if prefs.weekly_digest }} />
+            <label class="check-text" for="set-weekly-digest">
+              <strong>Weekly service digest</strong>
+              <span>A Monday summary of open tickets, aging items, and resolved requests.</span>
+            </label>
+          </div>
+
+          <div class="form-actions mt-16">
+            <button type="submit" class="btn btn-primary">Save preferences</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Change password</h2>
+          <p class="card-sub">Use at least 8 characters you don't reuse elsewhere</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="post" action="/settings/password">
+          <div class="field">
+            <label for="pw-current">Current password</label>
+            <input id="pw-current" type="password" name="current_password" required autocomplete="current-password" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="pw-new">New password</label>
+              <input id="pw-new" type="password" name="new_password" required minlength="8" autocomplete="new-password" />
+            </div>
+            <div class="field">
+              <label for="pw-confirm">Confirm new password</label>
+              <input id="pw-confirm" type="password" name="confirm_password" required minlength="8" autocomplete="new-password" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update password</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Session security</h2></div>
+      <div class="card-body">
+        <dl class="kv">
+          <dt>Signed in as</dt>
+          <dd>{{ current_user.email }}</dd>
+          <dt>Role</dt>
+          <dd><span class="badge {{ current_role|badge }}">{{ role_label }}</span></dd>
+          <dt>Organization</dt>
+          <dd>{{ current_org.name }}</dd>
+          <dt>Verification</dt>
+          <dd><span class="badge badge-success">Email verified</span></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

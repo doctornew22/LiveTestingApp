@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>No workspace assigned · Trueline Service Desk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <div class="brand">
+        <span class="brand-mark">TL</span>
+        <span>Trueline Service Desk</span>
+      </div>
+      <div>
+        <h2>You're signed in, but not attached to a workspace.</h2>
+        <p>An organization owner or administrator needs to invite you before you can open tickets or view workspace pages. If you were recently removed from a team, ask them to send you a fresh invitation.</p>
+      </div>
+      <div class="aside-foot">Trueline Software, Inc. · Local demo workspace</div>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-inline-brand">
+          <span class="brand-mark">TL</span>
+          <span>Trueline Service Desk</span>
+        </div>
+        <h1>No workspace assigned</h1>
+        <p class="auth-sub">You are signed in as <strong>{{ current_user.email }}</strong>, but this account does not belong to an organization right now.</p>
+        <p class="small mb-16">If you have an invitation, open the invitation link or enter its code to join your team's workspace.</p>
+        <a class="btn btn-primary btn-block" href="/accept-invite">Accept an invitation</a>
+        <div class="divider">or</div>
+        <form method="post" action="/logout">
+          <button type="submit" class="btn btn-secondary btn-block">Sign out</button>
+        </form>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

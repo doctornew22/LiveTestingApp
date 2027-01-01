@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Notifications · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Notifications</h1>
+    <p class="page-subtitle">{{ unread_count }} unread of {{ items|length }} {{ 'alert' if items|length == 1 else 'alerts' }} for {{ current_user.email }}</p>
+  </div>
+  {% if unread_count %}
+  <div class="page-actions">
+    <form method="post" action="/notifications/read" class="inline-form">
+      <button type="submit" class="btn btn-secondary">Mark all as read</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Your alerts</h2>
+      <p class="card-sub">Ticket assignments, reports, and billing updates for your account</p>
+    </div>
+  </div>
+  {% if items %}
+  <div>
+    {% for n in items %}
+    <div class="notif-item {{ 'unread' if not n.read else '' }}">
+      <span class="notif-dot {{ 'read' if n.read else '' }}"></span>
+      <div class="notif-body">
+        <div class="notif-title">{{ n.title }} {% if not n.read %}<span class="badge badge-accent badge-plain">New</span>{% endif %}</div>
+        <div class="notif-text">{{ n.body }}</div>
+        <div class="notif-time" title="{{ n.created_at }}">{{ n.created_at|reltime }} · {{ n.kind }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></div>
+    <strong>You're all caught up</strong>
+    <p>New ticket updates and report alerts for your account will land here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

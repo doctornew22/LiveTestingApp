@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Profile · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Your profile</h1>
+    <p class="page-subtitle">Contact details and account information for {{ current_user.email }}</p>
+  </div>
+</div>
+
+<div class="grid grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Profile details</h2>
+        <p class="card-sub">Shown on tickets you file and comments you leave</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="post" action="/profile/update">
+        <div class="field-row">
+          <div class="field">
+            <label for="profile-name">Full name</label>
+            <input id="profile-name" type="text" name="name" value="{{ current_user.name }}" required />
+          </div>
+          <div class="field">
+            <label for="profile-title">Job title</label>
+            <input id="profile-title" type="text" name="title" value="{{ current_user.title or '' }}" placeholder="e.g. Service Desk Analyst" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="profile-email">Work email</label>
+            <input id="profile-email" type="email" value="{{ current_user.email }}" disabled />
+            {% if current_role == 'owner' %}
+            <span class="field-hint">You own this workspace. Contact Trueline support to change the owner sign-in email.</span>
+            {% else %}
+            <span class="field-hint">Email is managed by your workspace owner.</span>
+            {% endif %}
+          </div>
+          <div class="field">
+            <label for="profile-phone">Phone</label>
+            <input id="profile-phone" type="tel" name="phone" value="{{ current_user.phone or '' }}" placeholder="Optional callback number" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-body">
+        <div class="person mb-16">
+          <span class="avatar avatar-lg">{{ current_user.name|initials }}</span>
+          <div class="person">
+            <div>
+              <div class="person-name text-16">{{ current_user.name }}</div>
+              <div class="person-sub">{{ current_user.title or role_label }}</div>
+              <div class="mt-8"><span class="badge {{ current_role|badge }} badge-lg">{{ role_label }}</span></div>
+            </div>
+          </div>
+        </div>
+        <dl class="kv">
+          <dt>Email</dt>
+          <dd>{{ current_user.email }}</dd>
+          <dt>Organization</dt>
+          <dd>{{ current_org.name }}</dd>
+          <dt>Plan</dt>
+          <dd>{{ current_org.plan }}</dd>
+          <dt>Personnel ID</dt>
+          <dd class="mono">{{ current_user.personnel_id or '—' }}</dd>
+          <dt>Member since</dt>
+          <dd>{{ current_user.created_at|fmdate }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">What your role can do</h2></div>
+      <div class="card-body">
+        {% if current_role == 'owner' %}
+        <p class="small mb-0">As the owner you can manage billing, invite or remove any member, change roles, manage API keys, review the activity log, and run reports for your organization.</p>
+        {% elif current_role == 'admin' %}
+        <p class="small mb-0">As an admin you can manage tickets, invite agents and requesters, manage API keys, review the activity log, and run reports for your organization. Billing stays with the owner.</p>
+        {% elif current_role == 'agent' %}
+        <p class="small mb-0">As an agent you can work the full ticket queue, update status and assignment, add internal notes, and read internal knowledge articles.</p>
+        {% else %}
+        <p class="small mb-0">As a requester you can file tickets, follow your own requests, comment on them, and read public knowledge articles for your organization.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

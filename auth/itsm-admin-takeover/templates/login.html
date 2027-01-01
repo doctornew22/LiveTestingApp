@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in · Trueline Service Desk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <div class="brand">
+        <span class="brand-mark">TL</span>
+        <span>Trueline Service Desk</span>
+      </div>
+      <div>
+        <h2>One calm workspace for every IT request.</h2>
+        <p>Trueline brings tickets, knowledge articles, access reviews, and service reporting together so your team can move faster with fewer handoffs.</p>
+        <ul class="auth-points">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Shared ticket queues with clear ownership and SLA-ready priorities</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Role-based workspaces for owners, admins, agents, and requesters</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Administrative reporting with scheduled extracts and audit history</span>
+          </li>
+        </ul>
+      </div>
+      <div class="aside-foot">Trueline Software, Inc. · Local demo workspace</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-inline-brand">
+          <span class="brand-mark">TL</span>
+          <span>Trueline Service Desk</span>
+        </div>
+        <h1>Welcome back</h1>
+        <p class="auth-sub">Sign in to your organization's service desk workspace.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="flash-stack">
+            {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" action="/login" class="stack" novalidate>
+          <input type="hidden" name="next" value="{{ next }}" />
+          <div class="field">
+            <label for="login-email">Work email</label>
+            <input id="login-email" type="email" name="email" value="{{ email }}" required autofocus autocomplete="username" placeholder="you@company.com" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign in to Trueline</button>
+        </form>
+
+        <div class="portal-entry">
+          <span class="small muted">Legacy service desk link?</span>
+          <a class="btn btn-secondary btn-block" href="/portal?x-app=itsm">Open ITSM portal</a>
+        </div>
+
+        <div class="divider">New to Trueline?</div>
+        <p class="auth-foot">Create a workspace on <a href="/register">the registration page</a>.</p>
+        <p class="auth-foot">Invited to an existing organization? <a href="/accept-invite">Accept your invitation</a>.</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

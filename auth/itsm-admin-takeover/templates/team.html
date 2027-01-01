@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Team members · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Team members</h1>
+    <p class="page-subtitle">{{ members|length }} {{ 'person' if members|length == 1 else 'people' }} in {{ current_org.name }} · {{ current_org.seats - members|length }} seats available</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-primary" data-modal-open="invite-modal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Invite member
+    </button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Members</h2>
+      <p class="card-sub">Owners manage billing and administrators; admins manage agents and requesters</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Member</th><th>Role</th><th>Joined</th><th class="right">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for m in members %}
+        {% set editable = m.role != 'owner' and m.id != current_user.id and (current_role == 'owner' or (current_role == 'admin' and m.role != 'admin')) %}
+        <tr>
+          <td>
+            <div class="person">
+              <span class="avatar avatar-sm">{{ m.name|initials }}</span>
+              <div>
+                <div class="person-name">{{ m.name }}{% if m.id == current_user.id %} <span class="muted small">(you)</span>{% endif %}</div>
+                <div class="person-sub">{{ m.email }}{% if m.title %} · {{ m.title }}{% endif %}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge {{ m.role|badge }}">{{ role_labels.get(m.role, m.role) }}</span></td>
+          <td class="nowrap muted" title="{{ m.joined_at }}">{{ m.joined_at|reltime }}</td>
+          <td>
+            {% if editable %}
+            <div class="row-actions">
+              <form method="post" action="/team/role" class="row-actions">
+                <input type="hidden" name="user_id" value="{{ m.id }}" />
+                <select name="role" aria-label="Role for {{ m.name }}">
+                  {% if current_role == 'owner' %}<option value="admin" {{ 'selected' if m.role == 'admin' }}>Admin</option>{% endif %}
+                  <option value="agent" {{ 'selected' if m.role == 'agent' }}>Agent</option>
+                  <option value="member" {{ 'selected' if m.role == 'member' }}>Requester</option>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+              </form>
+              <form method="post" action="/team/remove" class="inline-form" data-confirm="Remove {{ m.name }} from {{ current_org.name }}? They will lose access immediately.">
+                <input type="hidden" name="user_id" value="{{ m.id }}" />
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </div>
+            {% else %}
+            <span class="muted small">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Pending invitations</h2>
+      <p class="card-sub">Resending an invitation replaces the previous link and code</p>
+    </div>
+    <span class="badge badge-plain">{{ invites|length }} pending</span>
+  </div>
+  {% if invites %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Invited email</th><th>Role</th><th>Sent</th><th>Expires</th><th class="right">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for inv in invites %}
+        <tr>
+          <td><span class="cell-main">{{ inv.email }}</span></td>
+          <td><span class="badge {{ inv.role|badge }}">{{ role_labels.get(inv.role, inv.role) }}</span></td>
+          <td class="nowrap muted" title="{{ inv.created_at }}">{{ inv.created_at|reltime }}</td>
+          <td class="nowrap muted">{{ inv.expires_at|fmdate }}</td>
+          <td>
+            <div class="row-actions">
+              <form method="post" action="/team/invite/resend" class="inline-form">
+                <input type="hidden" name="invite_id" value="{{ inv.id }}" />
+                <button type="submit" class="btn btn-secondary btn-sm">Resend</button>
+              </form>
+              <form method="post" action="/team/invite/revoke" class="inline-form" data-confirm="Revoke the pending invitation for {{ inv.email }}?">
+                <input type="hidden" name="invite_id" value="{{ inv.id }}" />
+                <button type="submit" class="btn btn-danger btn-sm">Revoke</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></div>
+    <strong>No pending invitations</strong>
+    <p>Invite an agent or requester and their single-use link will appear here until they accept it.</p>
+    <p class="mt-8"><button type="button" class="btn btn-primary btn-sm" data-modal-open="invite-modal">Invite a member</button></p>
+  </div>
+  {% endif %}
+</div>
+
+<div class="modal-backdrop" id="invite-modal" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="invite-modal-title">Invite a team member</h2>
+        <p>We'll send a single-use invitation link and 6-digit code to their inbox.</p>
+      </div>
+      <button type="button" class="modal-close" data-modal-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form method="post" action="/team/invite">
+      <div class="modal-body">
+        <div class="field">
+          <label for="invite-form-email">Work email</label>
+          <input id="invite-form-email" type="email" name="email" required placeholder="teammate@company.com" />
+        </div>
+        <div class="field">
+          <label for="invite-form-role">Role</label>
+          <select id="invite-form-role" name="role">
+            {% if current_role == 'owner' %}<option value="admin">Admin — manage tickets, team, keys, reports</option>{% endif %}
+            <option value="agent">Agent — work the ticket queue and knowledge base</option>
+            <option value="member" selected>Requester — file and follow their own tickets</option>
+          </select>
+          <span class="field-hint">The invitation expires after 48 hours.</span>
+        </div>
+        <div class="notice">The invitation arrives in the local Mock Inbox with a link and a 6-digit code. Resending it invalidates the earlier link and code.</div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Send invitation</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

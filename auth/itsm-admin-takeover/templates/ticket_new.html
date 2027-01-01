@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}New ticket · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="/tickets">Tickets</a><span class="sep">/</span><span>New ticket</span>
+</div>
+<div class="page-head">
+  <div>
+    <h1>New ticket</h1>
+    <p class="page-subtitle">Describe the request and the service desk will pick it up in the {{ current_org.name }} queue</p>
+  </div>
+</div>
+
+<div class="grid grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Request details</h2>
+    </div>
+    <div class="card-body">
+      <form method="post" action="/tickets/new">
+        <div class="field">
+          <label for="ticket-subject">Subject</label>
+          <input id="ticket-subject" type="text" name="subject" value="{{ form.get('subject', '') }}" required minlength="4" placeholder="Short summary of the issue" />
+          <span class="field-hint">At least 4 characters — this is what the queue shows first.</span>
+        </div>
+        <div class="field">
+          <label for="ticket-description">Description</label>
+          <textarea id="ticket-description" name="description" rows="6" placeholder="What happened, who is affected, and any error messages you saw.">{{ form.get('description', '') }}</textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ticket-priority">Priority</label>
+            <select id="ticket-priority" name="priority">
+              {% for p in ticket_priorities %}<option value="{{ p }}" {{ 'selected' if form.get('priority', 'Medium') == p }}>{{ p }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="ticket-category">Category</label>
+            <select id="ticket-category" name="category">
+              {% for c in ticket_categories %}<option value="{{ c }}" {{ 'selected' if form.get('category', 'General') == c }}>{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create ticket</button>
+          <a class="btn btn-secondary" href="/tickets">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Before you submit</h2></div>
+    <div class="card-body">
+      <p class="small"><strong>Check the knowledge base first.</strong> Common fixes for VPN reconnects, MFA resets, and kiosk power cycles are already documented.</p>
+      <p class="small"><strong>Pick a realistic priority.</strong> Use Critical only for outages affecting customers or an entire site. High is for blocked work with no workaround.</p>
+      <p class="small mb-16"><strong>Your request is tracked.</strong> Every ticket gets a reference such as TL-6012 and appears in your queue immediately.</p>
+      <a class="btn btn-secondary btn-block" href="/kb">Browse knowledge base</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

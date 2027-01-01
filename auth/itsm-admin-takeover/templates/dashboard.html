@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ product_name }}{% endblock %}
+{% block content %}
+{% set unassigned = [] %}
+{% for t in tickets %}{% if not t.assignee_id %}{% set _ = unassigned.append(t) %}{% endif %}{% endfor %}
+<div class="page-head">
+  <div>
+    <h1>Welcome back, {{ current_user.name.split()[0] }}</h1>
+    <p class="page-subtitle">{{ current_org.name }} · {{ role_label }} workspace{% if is_member %} · showing your requests{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    {% if current_role in ['owner', 'admin'] or current_user.is_platform_admin %}
+    <a class="btn btn-secondary" href="/admin/reports/console">Report console</a>
+    {% endif %}
+    <a class="btn btn-primary" href="/tickets/new">New ticket</a>
+  </div>
+</div>
+
+<div class="grid grid-4 mb-16">
+  <div class="card stat-card">
+    <span class="stat-label">Open queue</span>
+    <span class="stat-value">{{ open_count }}</span>
+    <span class="stat-meta">of <strong>{{ total }}</strong> {{ 'request' if total == 1 else 'requests' }}{% if is_member %} you filed{% endif %}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Needs attention</span>
+    <span class="stat-value">{{ high_count }}</span>
+    <span class="stat-meta">High or critical priority, still open</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Team members</span>
+    <span class="stat-value">{{ member_count }}</span>
+    <span class="stat-meta">Across {{ current_org.plan }} workspace</span>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Unread alerts</span>
+    <span class="stat-value">{{ unread_count }}</span>
+    <span class="stat-meta"><a href="/notifications">Review notifications</a></span>
+  </div>
+</div>
+
+<div class="grid grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Recent tickets</h2>
+        <p class="card-sub">Most recently updated requests in your view</p>
+      </div>
+      <a class="card-link" href="/tickets">View all tickets →</a>
+    </div>
+    {% if tickets %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Ticket</th><th>Subject</th><th>Requester</th><th>Priority</th><th>Status</th><th class="right">Updated</th></tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+          <tr>
+            <td class="mono nowrap"><a href="/tickets/{{ t.id }}">{{ t.ref }}</a></td>
+            <td><span class="cell-main"><a href="/tickets/{{ t.id }}">{{ t.subject }}</a></span></td>
+            <td class="nowrap">{{ t.requester_name or '—' }}</td>
+            <td><span class="badge {{ t.priority|badge }}">{{ t.priority }}</span></td>
+            <td><span class="badge {{ t.status|badge }}">{{ t.status }}</span></td>
+            <td class="right nowrap muted" title="{{ t.updated_at }}">{{ t.updated_at|reltime }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/></svg></div>
+      <strong>No tickets yet</strong>
+      <p>When a request is filed it will show up here with its priority and current owner.</p>
+      <p class="mt-8"><a class="btn btn-primary btn-sm" href="/tickets/new">Create the first ticket</a></p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Queue breakdown</h2>
+      </div>
+      <div class="card-body">
+        {% for status in ticket_statuses %}
+        {% set count = counts.get(status, 0) %}
+        <div class="mb-16">
+          <div class="auth-meta-row mb-6">
+            <span class="badge {{ status|badge }}">{{ status }}</span>
+            <strong>{{ count }}</strong>
+          </div>
+          <div class="progress"><span style="width: {{ (count / total * 100)|round|int if total else 0 }}%"></span></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Unassigned tickets</h2>
+          <p class="card-sub">Recent requests waiting for an owner</p>
+        </div>
+        <span class="badge badge-plain">{{ unassigned|length }}</span>
+      </div>
+      {% if unassigned %}
+      <div class="card-body flush">
+        <div class="compact-list">
+          {% for t in unassigned %}
+          <a class="compact-row" href="/tickets/{{ t.id }}">
+            <span class="mono nowrap">{{ t.ref }}</span>
+            <span class="compact-main">{{ t.subject }}</span>
+            <span class="badge {{ t.priority|badge }}">{{ t.priority }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div class="card-body">
+        <p class="small mb-0">No unassigned tickets in your recent queue. <a href="/tickets">Review the full queue</a>.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Recent activity</h2>
+          <p class="card-sub">Latest updates in your ticket view</p>
+        </div>
+        {% if current_role in ['owner', 'admin'] or current_user.is_platform_admin %}
+        <a class="card-link" href="/activity">View log →</a>
+        {% else %}
+        <a class="card-link" href="/tickets">View tickets →</a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if tickets %}
+        <ul class="timeline">
+          {% for t in tickets[:5] %}
+          <li>
+            <div class="tl-title"><a href="/tickets/{{ t.id }}">{{ t.ref }}</a> — {{ t.subject }}</div>
+            <div class="tl-meta">{{ t.status }} · Updated {{ t.updated_at|reltime }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="small mb-0">Activity will appear here as tickets are updated.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

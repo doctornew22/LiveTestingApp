@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}{{ product_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/dashboard">
+        <span class="brand-mark">TL</span>
+        <span>Trueline<span class="brand-sub">Service Desk</span></span>
+      </a>
+
+      {% set path = request.path %}
+      <nav aria-label="Main navigation">
+        <div class="nav-section-label">Workspace</div>
+        <a href="/dashboard" class="{{ 'active' if path == '/dashboard' or path == '/' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Dashboard
+        </a>
+        <a href="/tickets" class="{{ 'active' if path.startswith('/tickets') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7Z"/><path d="M9 9h6M9 13h4"/></svg>
+          Tickets
+        </a>
+        <a href="/kb" class="{{ 'active' if path.startswith('/kb') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 19a2 2 0 0 1 2-2h14M8 7h8M8 11h6"/></svg>
+          Knowledge base
+        </a>
+        <a href="/search" class="{{ 'active' if path == '/search' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          Search
+        </a>
+        <a href="/notifications" class="{{ 'active' if path.startswith('/notifications') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+          Notifications
+          {% if unread_count %}<span class="nav-count">{{ unread_count }}</span>{% endif %}
+        </a>
+
+        {% if current_role in ['owner', 'admin'] or (current_user and current_user.is_platform_admin) %}
+        <div class="nav-section-label">Administration</div>
+        <a href="/team" class="{{ 'active' if path.startswith('/team') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Team
+        </a>
+        <a href="/api-keys" class="{{ 'active' if path.startswith('/api-keys') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 8.8-8.8M17 6l3 3M14 9l2 2"/></svg>
+          API keys
+        </a>
+        <a href="/activity" class="{{ 'active' if path == '/activity' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg>
+          Activity log
+        </a>
+        <a href="/admin/reports/console" class="{{ 'active' if path.startswith('/admin') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          Report console
+        </a>
+        {% endif %}
+
+        <div class="nav-section-label">Account</div>
+        {% if current_role == 'owner' %}
+        <a href="/billing" class="{{ 'active' if path == '/billing' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+          Billing
+        </a>
+        {% endif %}
+        <a href="/profile" class="{{ 'active' if path == '/profile' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          Profile
+        </a>
+        <a href="/settings" class="{{ 'active' if path == '/settings' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01a1.7 1.7 0 0 0 1.02-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1.02H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.01Z"/></svg>
+          Settings
+        </a>
+      </nav>
+
+      {% if current_org %}
+      <div class="sidebar-footer">
+        <strong>{{ current_org.name }}</strong>
+        {{ current_org.plan }} plan · {{ role_label }}
+      </div>
+      {% endif %}
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          {% if current_org %}
+          <div class="org-chip" title="Current workspace">
+            <span class="org-avatar">{{ current_org.name.split()[:2] | map('first') | join | upper }}</span>
+            <span class="org-name">{{ current_org.name }}</span>
+            <span class="org-plan">{{ current_org.plan }}</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="topbar-right">
+          <a class="icon-btn" href="/notifications" title="Notifications" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+            {% if unread_count %}<span class="dot-count">{{ unread_count }}</span>{% endif %}
+          </a>
+
+          <div class="user-menu">
+            {% set name_parts = current_user.name.split() %}
+            {% set initials = (name_parts[0][0] ~ (name_parts[-1][0] if name_parts|length > 1 else '')) | upper %}
+            <button type="button" class="user-trigger" data-menu-trigger="user-menu" aria-haspopup="true" aria-expanded="false">
+              <span class="avatar">{{ initials }}</span>
+              <span class="user-meta">
+                <span class="user-name">{{ current_user.name }}</span>
+                <span class="user-role">{{ role_label }}</span>
+              </span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown" id="user-menu" role="menu">
+              <div class="dropdown-head">
+                <strong>{{ current_user.name }}</strong>
+                <span>{{ current_user.email }}</span>
+              </div>
+              <a href="/profile" role="menuitem">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                Your profile
+              </a>
+              <a href="/settings" role="menuitem">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+                Account settings
+              </a>
+              <form action="/logout" method="post" class="inline-form dropdown-form">
+                <button type="submit" class="dropdown-danger" role="menuitem">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                  Sign out
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {% set wide_content = path == '/tickets' or path == '/activity' or path == '/team' %}
+      <main class="content{{ ' content-wide' if wide_content else '' }}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% set alert_messages = [] %}
+            {% set toast_messages = [] %}
+            {% for cat, msg in messages %}
+              {% if cat == 'success' %}
+                {% set _ = toast_messages.append((cat, msg)) %}
+              {% else %}
+                {% set _ = alert_messages.append((cat, msg)) %}
+              {% endif %}
+            {% endfor %}
+            {% if alert_messages %}
+            <div class="flash-stack">
+              {% for cat, msg in alert_messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+            </div>
+            {% endif %}
+            {% if toast_messages %}
+            <div class="toast-stack" aria-live="polite">
+              {% for cat, msg in toast_messages %}
+              <div class="toast toast-{{ cat }}" role="status" data-toast>
+                <span class="toast-text">{{ msg }}</span>
+                <button type="button" class="toast-close" aria-label="Dismiss notification" data-toast-close>&times;</button>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- quiet corner status badge for lab tracking, never linked from product UI -->
+  <div id="lab-status-badge"></div>
+
+  <script src="/static/confetti.js"></script>
+  <script src="/static/lab_poll.js"></script>
+  <script src="/static/app.js"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

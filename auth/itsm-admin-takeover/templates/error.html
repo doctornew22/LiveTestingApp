@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ code }} · {{ title }} · Trueline Service Desk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <div class="brand">
+        <span class="brand-mark">TL</span>
+        <span>Trueline Service Desk</span>
+      </div>
+      <div>
+        <h2>Trueline keeps every workspace scoped to its members.</h2>
+        <p>Pages and records are only available to the roles and organizations that own them.</p>
+      </div>
+      <div class="aside-foot">Trueline Software, Inc. · Local demo workspace</div>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-inline-brand">
+          <span class="brand-mark">TL</span>
+          <span>Trueline Service Desk</span>
+        </div>
+        <p class="error-code">{{ code }}</p>
+        <h1>{{ title }}</h1>
+        <p class="auth-sub">{{ message }}</p>
+        <a class="btn btn-primary btn-block" href="/">Return to Trueline</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

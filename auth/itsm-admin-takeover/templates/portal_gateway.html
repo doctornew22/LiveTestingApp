@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ITSM gateway · {{ product_name }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <div class="brand">
+        <span class="brand-mark">TL</span>
+        <span>Trueline Service Desk</span>
+      </div>
+      <div>
+        <h2>Legacy ITSM portal gateway.</h2>
+        <p>This gateway routes legacy service-desk links to the Trueline workspace. Sign in with your Trueline account to continue to tickets, knowledge articles, and reporting.</p>
+      </div>
+      <div class="aside-foot">Trueline Software, Inc. · Local demo workspace</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-inline-brand">
+          <span class="brand-mark">TL</span>
+          <span>Trueline Service Desk</span>
+        </div>
+        <p class="error-code">Gateway</p>
+        <h1>Requested resource could not be resolved</h1>
+        <p class="auth-sub">
+          The ITSM gateway could not resolve <span class="mono">{{ raw_path }}</span> to a backend resource.
+        </p>
+        <div class="notice mb-16">
+          The link may be incomplete or the legacy path may have moved. You can continue to the ITSM sign-in page to resume your session.
+        </div>
+        <a class="btn btn-primary btn-block" href="/portal?x-app=itsm&amp;x-urlpath={{ raw_path|urlencode }}&amp;x-redir={{ redir|urlencode }}&amp;portal_login=1">Continue to ITSM sign-in</a>
+        <div class="divider">or</div>
+        <p class="auth-foot"><a href="/login">Return to Trueline sign in</a></p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Report console · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Report console</h1>
+    <p class="page-subtitle">
+      {% if is_platform %}Platform administration · all-organization reporting
+      {% else %}Organization administration · {{ current_org.name }} reporting{% endif %}
+    </p>
+  </div>
+  <div class="page-actions">
+    <span class="badge {{ current_role|badge }} badge-lg"{% if is_platform %} title="Platform administrator"{% endif %}>{{ role_label }}</span>
+  </div>
+</div>
+
+<div class="report-layout">
+  <div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Reports</h2></div>
+      <div class="card-body">
+        <div class="report-list">
+          {% for key, meta in reports.items() %}
+          <a class="report-item {{ 'active' if key == report_key }}" href="/admin/reports/console?report={{ key }}">
+            <strong>{{ meta.name }}</strong>
+            <span>{{ meta.description }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Run report</h2></div>
+      <div class="card-body">
+        <form method="get" action="/admin/reports/console">
+          <input type="hidden" name="report" value="{{ report_key }}" />
+          <input type="hidden" name="run" value="1" />
+          {% if is_platform %}
+          <div class="field">
+            <label for="report-scope">Extract scope</label>
+            <select id="report-scope" name="scope">
+              <option value="all" {{ 'selected' if scope == 'all' }}>All organizations (platform extract)</option>
+              <option value="org" {{ 'selected' if scope == 'org' }}>{{ current_org.name }} only</option>
+            </select>
+            <span class="field-hint">The platform extract includes every tenant's ticket records and personnel references.</span>
+          </div>
+          {% else %}
+          <input type="hidden" name="scope" value="org" />
+          <div class="notice mb-16">Reports for organization administrators include <strong>{{ current_org.name }}</strong> only.</div>
+          {% endif %}
+          <button type="submit" class="btn btn-primary btn-block">Run report</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">{{ report.name }}</h2>
+        <p class="card-sub">{{ report.description }}</p>
+      </div>
+      {% if ran %}
+      <a class="btn btn-secondary btn-sm" href="/admin/reports/export?report={{ report_key }}&scope={{ scope }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+        Export CSV
+      </a>
+      {% endif %}
+    </div>
+    {% if ran %}
+    <div class="card-body">
+      <div class="report-meta">
+        <span class="badge {{ 'badge-accent' if scope == 'all' else 'badge-info' }}">
+          {{ 'All organizations' if scope == 'all' else current_org.name }}
+        </span>
+        <span class="chip">{{ rows|length }} {{ 'record' if rows|length == 1 else 'records' }}</span>
+        <span class="chip">Run just now</span>
+      </div>
+      {% if rows %}
+      <div class="data-table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              {% for key, label in report.columns %}<th>{{ label }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              {% for key, label in report.columns %}
+                {% if key == 'status' %}
+                <td class="nowrap"><span class="badge {{ row.get(key)|badge }}">{{ row.get(key) }}</span></td>
+                {% elif key == 'priority' %}
+                <td class="nowrap"><span class="badge {{ row.get(key)|badge }}">{{ row.get(key) }}</span></td>
+                {% elif key == 'personnel_id' %}
+                <td class="mono nowrap">{{ row.get(key) or '—' }}</td>
+                {% elif key == 'ref' %}
+                <td class="mono nowrap"><a href="/tickets/{{ row.id }}">{{ row.get(key) }}</a></td>
+                {% elif key == 'internal_notes' %}
+                <td class="muted">{{ row.get(key) or '—' }}</td>
+                {% else %}
+                <td>{{ row.get(key) or '—' }}</td>
+                {% endif %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="pii-note mt-8">Personnel IDs and internal notes are restricted administrative fields. Exports are recorded in the activity log.</p>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+        <strong>No records matched this report</strong>
+        <p>Try a different report or scope, or check back after new tickets are filed.</p>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="report-empty-run">
+      <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+      <strong>{{ report.name }} has not been run yet</strong>
+      <p class="small">Select a report on the left, choose the extract scope, and click <strong>Run report</strong> to preview the results. CSV export becomes available after the report runs.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Knowledge base · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Knowledge base</h1>
+    <p class="page-subtitle">How-tos and runbooks for {{ current_org.name }}</p>
+  </div>
+  <div class="page-actions">
+    {% if include_internal %}<span class="badge badge-warn badge-lg">Includes internal articles</span>{% endif %}
+  </div>
+</div>
+
+{% for vis in ['internal', 'public'] %}
+{% set group = articles|selectattr('visibility', 'equalto', vis)|list %}
+{% if group %}
+<div class="section-label">{{ 'Internal articles — staff only' if vis == 'internal' else 'Public articles — everyone in the workspace' }} ({{ group|length }})</div>
+<div class="grid grid-2 mb-16">
+  {% for a in group %}
+  <div class="card">
+    <div class="card-body">
+      <div class="mb-8">
+        <span class="badge {{ a.visibility|badge }}">{{ 'Staff only' if a.visibility == 'internal' else 'Public' }}</span>
+        <span class="chip">{{ a.category }}</span>
+      </div>
+      <h2 class="mb-6"><a href="/kb/{{ a.id }}">{{ a.title }}</a></h2>
+      <p class="small mb-8">{{ a.body[:160] }}{% if a.body|length > 160 %}…{% endif %}</p>
+      <div class="auth-meta-row mb-0">
+        <span class="small">Updated {{ a.created_at|reltime }}</span>
+        <a class="card-link" href="/kb/{{ a.id }}">Read article →</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endfor %}
+
+{% if not articles %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 19a2 2 0 0 1 2-2h14M8 7h8M8 11h6"/></svg></div>
+    <strong>No articles yet</strong>
+    <p>When your team publishes how-tos and runbooks they will be listed here for the right audience.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

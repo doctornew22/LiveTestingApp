@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accept invitation · Trueline Service Desk</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="auth-layout">
+    <aside class="auth-aside">
+      <div class="brand">
+        <span class="brand-mark">TL</span>
+        <span>Trueline Service Desk</span>
+      </div>
+      <div>
+        <h2>Your team is already on Trueline.</h2>
+        <p>Invitations are single-use and time-limited. If an administrator resends your invitation, the previous link and code stop working right away.</p>
+        <ul class="auth-points">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>New to Trueline? Set your name and password to join</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Already have an account? Sign in and accept in one click</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>The invitation code and link are both in your mock inbox</span>
+          </li>
+        </ul>
+      </div>
+      <div class="aside-foot">Trueline Software, Inc. · Local demo workspace</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-inline-brand">
+          <span class="brand-mark">TL</span>
+          <span>Trueline Service Desk</span>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="flash-stack">
+            {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+
+        {% if mode == 'code' %}
+          <h1>Accept your invitation</h1>
+          <p class="auth-sub">Paste the invitation link, or enter the email address and 6-digit code from the message in your inbox.</p>
+          <form method="get" action="/accept-invite" class="stack">
+            <div class="field">
+              <label for="invite-token">Invitation link or token</label>
+              <input id="invite-token" type="text" name="token" placeholder="Paste the token from your invitation link" />
+              <span class="field-hint">Tip: open the full link from the Mock Inbox in a new tab.</span>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-block">Continue with link</button>
+          </form>
+          <div class="divider">or use the invitation code</div>
+          <form method="post" action="/accept-invite" class="stack">
+            <input type="hidden" name="action" value="lookup_code" />
+            <div class="field">
+              <label for="invite-email">Invited email</label>
+              <input id="invite-email" type="email" name="email" value="{{ email }}" required placeholder="you@company.com" />
+            </div>
+            <div class="field">
+              <label for="invite-code">Invitation code</label>
+              <input id="invite-code" class="mono" type="text" name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="000000" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Continue with code</button>
+          </form>
+
+        {% elif mode == 'set_password' %}
+          <h1>Join {{ org.name }}</h1>
+          <p class="auth-sub">You were invited as <strong>{{ role_labels.get(invite.role, invite.role) }}</strong> for <strong>{{ invite.email }}</strong>. Set your name and password to activate your account.</p>
+          <form method="post" action="/accept-invite" class="stack">
+            <input type="hidden" name="token" value="{{ token }}" />
+            <div class="field">
+              <label for="invite-name">Full name</label>
+              <input id="invite-name" type="text" name="name" value="{{ name or '' }}" required autocomplete="name" placeholder="Alex Morgan" />
+            </div>
+            <div class="field">
+              <label for="invite-password">Password</label>
+              <input id="invite-password" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
+            </div>
+            <div class="field">
+              <label for="invite-confirm">Confirm password</label>
+              <input id="invite-confirm" type="password" name="password_confirm" required minlength="8" autocomplete="new-password" placeholder="Repeat your password" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Join {{ org.name }}</button>
+          </form>
+
+        {% elif mode == 'existing_login' %}
+          <h1>You already have an account</h1>
+          <p class="auth-sub">Sign in as <strong>{{ invite.email }}</strong> to accept your invitation to join <strong>{{ org.name }}</strong> as {{ role_labels.get(invite.role, invite.role) }}.</p>
+          <a class="btn btn-primary btn-block" href="/login?next=/accept-invite%3Ftoken%3D{{ token }}">Sign in to continue</a>
+
+        {% elif mode == 'existing_ready' %}
+          <h1>Join {{ org.name }}</h1>
+          <p class="auth-sub">You are signed in as <strong>{{ invite.email }}</strong>. Accept your invitation to join as <strong>{{ role_labels.get(invite.role, invite.role) }}</strong>.</p>
+          <form method="post" action="/accept-invite" class="stack">
+            <input type="hidden" name="token" value="{{ token }}" />
+            <button type="submit" class="btn btn-primary btn-block">Accept invitation</button>
+          </form>
+        {% endif %}
+
+        <p class="auth-foot"><a href="/login">Back to sign in</a></p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

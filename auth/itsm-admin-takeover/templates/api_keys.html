@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}API keys · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>API keys</h1>
+    <p class="page-subtitle">Programmatic access keys for {{ current_org.name }} integrations</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-primary" data-modal-open="create-key-modal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Create API key
+    </button>
+  </div>
+</div>
+
+{% if new_key %}
+<div class="key-reveal">
+  <strong>New API key — copy it now</strong>
+  <p class="small mb-8">This is the only time the full key is shown. Store it in your secret manager.</p>
+  <div class="code-block">{{ new_key }}</div>
+  <div class="form-actions mt-8">
+    <button type="button" class="btn btn-secondary btn-sm" data-copy="{{ new_key }}">Copy key</button>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Workspace keys</h2>
+      <p class="card-sub">Keys are stored hashed — only the prefix and last four characters are shown</p>
+    </div>
+    <span class="badge badge-plain">{{ keys|length }} total</span>
+  </div>
+  {% if keys %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Name</th><th>Key</th><th>Created</th><th>Status</th><th class="right">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for k in keys %}
+        <tr>
+          <td>
+            <div class="cell-main">{{ k.name }}</div>
+            <div class="cell-sub">{{ 'Created by ' ~ k.created_by_name if k.created_by_name else 'Workspace integration key' }}</div>
+          </td>
+          <td class="mono nowrap">{{ k.prefix }}••••••••{{ k.key_last4 }}</td>
+          <td class="nowrap muted" title="{{ k.created_at }}">{{ k.created_at|reltime }}</td>
+          <td>
+            {% if k.revoked_at %}<span class="badge badge-neutral">Revoked</span>
+            {% else %}<span class="badge badge-success">Active</span>{% endif %}
+          </td>
+          <td>
+            <div class="row-actions">
+              {% if not k.revoked_at %}
+              <form method="post" action="/api-keys/{{ k.id }}/revoke" class="inline-form" data-confirm="Revoke the API key '{{ k.name }}'? Integrations using it will stop working.">
+                <button type="submit" class="btn btn-danger btn-sm">Revoke</button>
+              </form>
+              {% else %}
+              <span class="muted small">—</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 8.8-8.8M17 6l3 3M14 9l2 2"/></svg></div>
+    <strong>No API keys yet</strong>
+    <p>Create a key to connect a monitoring feed, asset sync, or kiosk telemetry integration.</p>
+    <p class="mt-16"><button type="button" class="btn btn-primary btn-sm" data-modal-open="create-key-modal">Create your first key</button></p>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header"><h2 class="card-title">Using API keys</h2></div>
+  <div class="card-body">
+    <p class="small">Send the key as a bearer token on workspace endpoints, for example:</p>
+    <div class="code-block">Authorization: Bearer tl_live_••••••••••••</div>
+    <p class="small mt-8 mb-0">Revoking a key takes effect immediately and cannot be undone. Create a new key to replace a revoked one.</p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="create-key-modal" role="dialog" aria-modal="true" aria-labelledby="create-key-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="create-key-title">Create an API key</h2>
+        <p>Give the key a clear name describing the integration that will use it.</p>
+      </div>
+      <button type="button" class="modal-close" data-modal-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form method="post" action="/api-keys">
+      <div class="modal-body">
+        <div class="field">
+          <label for="key-name">Key name</label>
+          <input id="key-name" type="text" name="name" required minlength="2" placeholder="e.g. Monitoring export" />
+          <span class="field-hint">Visible in the key list and the activity log.</span>
+        </div>
+        <div class="notice">The full key is shown once after creation. Only its prefix and last four characters are kept in the list.</div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Create key</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
