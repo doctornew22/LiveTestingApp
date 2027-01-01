@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}API keys — {{ current_org.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>API keys</h1>
+    <p class="muted">Keys used by automation and integrations to control the {{ current_org.name }} gateway fleet.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn btn-primary" id="open-key-btn">Create key</button>
+  </div>
+</div>
+
+{% if created %}
+<div class="alert alert-success">
+  New key created: <code>{{ created }}</code> &mdash; copy it now, it is shown only once.
+</div>
+{% endif %}
+
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Organization keys</h2>
+    <span class="muted small">{{ keys|length }} key{{ 's' if keys|length != 1 else '' }}</span>
+  </div>
+  {% if keys %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Key</th>
+          <th>Created</th>
+          <th>Last used</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for k in keys %}
+        <tr>
+          <td><strong>{{ k.name }}</strong></td>
+          <td><code class="key-mask">{{ mask_key(k.key) }}</code></td>
+          <td class="muted nowrap">{{ k.created_at|relative_time }}</td>
+          <td class="muted nowrap">{{ k.last_used_at|relative_time if k.last_used_at else 'Never' }}</td>
+          <td>
+            {% if k.revoked %}
+            <span class="tag tag-revoked">revoked</span>
+            {% else %}
+            <span class="tag tag-active">active</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if not k.revoked %}
+            <form class="inline-form js-confirm js-revoke-fetch" action="/api-keys/{{ k.id }}/revoke" method="post"
+                  data-confirm-title="Revoke API key"
+                  data-confirm-message="Revoke the {{ k.name }} key? Integrations using it will stop working immediately.">
+              <button type="submit" class="btn btn-ghost btn-sm danger-text">Revoke</button>
+            </form>
+            {% else %}
+            <span class="muted small">&mdash;</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>No API keys yet</strong>
+    Create a key so automation can manage your gateway fleet and egress policies.
+  </div>
+  {% endif %}
+</div>
+
+<div class="modal-backdrop" id="create-key-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="create-key-title">
+    <div class="modal-head">
+      <h2 id="create-key-title">Create API key</h2>
+      <button type="button" class="modal-close" data-close-modal="create-key-modal" aria-label="Close">&times;</button>
+    </div>
+    <form method="post" action="/api-keys">
+      <div class="modal-body">
+        <label>Key name
+          <input type="text" name="name" placeholder="production" required />
+        </label>
+        <p class="hint">Name a key &ldquo;production&rdquo; to issue a live key; any other name issues a test key.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal="create-key-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create key</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirm-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-head">
+      <h2 id="confirm-modal-title">Confirm action</h2>
+      <button type="button" class="modal-close" data-close-modal="confirm-modal" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-modal-message" class="muted">Are you sure?</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-secondary" data-close-modal="confirm-modal">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirm-ok-btn">Revoke key</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/api_keys.js"></script>
+{% endblock %}

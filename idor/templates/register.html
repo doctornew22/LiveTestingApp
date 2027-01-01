@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create account · Gatefold</title>
+  <link rel="stylesheet" href="/static/style.css?v=2" />
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <section class="auth-hero">
+      <div>
+        <div class="auth-brand"><span class="logo">GF</span> Gatefold</div>
+        <h2>Stand up your proxy control plane in minutes.</h2>
+        <p>Create an organization, verify your work email, and start shaping egress policy across your managed gateway fleet.</p>
+        <ul class="hero-points">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            One workspace per organization, with you as owner
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Email verification keeps sign-ups clean
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Invite teammates and assign roles later
+          </li>
+        </ul>
+      </div>
+      <div class="hero-foot">Managed forward-proxy fleets and egress policy control for engineering teams.</div>
+    </section>
+
+    <section class="auth-card">
+      <h1>Create your account</h1>
+      <p class="lead">We&rsquo;ll email you a one-time code to verify your address.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="post" action="/register">
+        <label>Full name
+          <input type="text" name="name" value="{{ name or '' }}" placeholder="Jordan Rivera" autocomplete="name" required />
+        </label>
+        <label>Work email
+          <input type="email" name="email" value="{{ email or '' }}" placeholder="you@company.com" autocomplete="email" required />
+        </label>
+        <label>Organization name
+          <input type="text" name="org_name" value="{{ org_name or '' }}" placeholder="Acme Infrastructure" autocomplete="organization" required />
+        </label>
+        <label>Password
+          <input type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8" />
+        </label>
+        <button type="submit" class="btn-block">Create workspace</button>
+      </form>
+      <p class="auth-foot">Already have an account? <a href="/login">Sign in</a></p>
+    </section>
+  </div>
+</body>
+</html>

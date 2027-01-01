@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Settings — {{ current_org.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Settings</h1>
+    <p class="muted">Organization profile, default egress region, and notification preferences.</p>
+  </div>
+  <div class="page-actions">
+    <span class="tag tag-{{ role }} role-badge">{{ role }} access</span>
+  </div>
+</div>
+
+{% if saved %}
+<div class="notice-banner">Settings saved.</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-head">
+    <h2>Organization</h2>
+    <span class="tag tag-{{ role }} role-badge">{{ role }}</span>
+  </div>
+  <form method="post" action="/settings/update">
+    <div class="form-grid">
+      <label>Organization name
+        <input type="text" name="orgName" value="{{ org.name }}" required />
+      </label>
+      <label>Account code
+        <input type="text" value="{{ org.account_code }}" readonly />
+      </label>
+      <label>Timezone
+        <select name="timezone">
+          {% for tz in ['America/Chicago', 'America/New_York', 'America/Denver', 'America/Los_Angeles', 'UTC'] %}
+          <option value="{{ tz }}" {% if org.timezone == tz %}selected{% endif %}>{{ tz }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Default egress region
+        <select name="defaultRegion">
+          {% for region in ['us-east', 'us-west', 'eu-central', 'eu-west', 'ap-south', 'ap-southeast', 'sa-east'] %}
+          <option value="{{ region }}" {% if org.default_region == region %}selected{% endif %}>{{ region }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <h3 class="section-title">Notifications</h3>
+    <label class="check-row">
+      <input type="checkbox" name="notifyEmail" {% if org.notify_email %}checked{% endif %} />
+      <span class="check-text">
+        <strong>Email me about gateway incidents</strong>
+        <span>Get a message when a managed node degrades or an ACL starts challenging traffic.</span>
+      </span>
+    </label>
+    <label class="check-row">
+      <input type="checkbox" name="notifyDigest" {% if org.notify_digest %}checked{% endif %} />
+      <span class="check-text">
+        <strong>Weekly egress digest</strong>
+        <span>A Monday summary of routed traffic, policy changes, and billing items.</span>
+      </span>
+    </label>
+
+    <div class="btn-row btn-row-spaced">
+      <button type="submit" class="btn-primary">Save settings</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Workspace identity</h2>
+    <span class="muted small">{{ org.plan }} plan</span>
+  </div>
+  <div class="kv">
+    <div class="k">Organization</div><div>{{ org.name }}</div>
+    <div class="k">Account code</div><div><code>{{ org.account_code }}</code></div>
+    <div class="k">Default egress region</div><div>{{ org.default_region }}</div>
+    <div class="k">Timezone</div><div>{{ org.timezone }}</div>
+  </div>
+</div>
+{% endblock %}

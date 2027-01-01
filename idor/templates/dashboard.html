@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ current_org.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">Welcome back, {{ current_user.name }}. Here&rsquo;s how {{ current_org.name }} is routing traffic today.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/gateway">Open gateway fleet</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">Gateway nodes online</div>
+    <div class="stat-value">{{ online_count }}/{{ nodes|length }}</div>
+    <div class="stat-foot">Across {{ nodes|length }} managed node{{ 's' if nodes|length != 1 else '' }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Requests routed today</div>
+    <div class="stat-value">{{ "{:,}".format(requests_today) }}</div>
+    <div class="stat-foot">Across all gateway nodes</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active policy rules</div>
+    <div class="stat-value">{{ active_policies }}</div>
+    <div class="stat-foot">Enabled URL, domain, and path ACLs</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Team members</div>
+    <div class="stat-value">{{ team_count }}</div>
+    <div class="stat-foot">People in {{ current_org.name }}</div>
+  </div>
+</div>
+
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Gateway nodes</h2>
+    <a class="btn btn-ghost btn-sm" href="/gateway">Manage fleet</a>
+  </div>
+  {% if nodes %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Node</th>
+          <th>Region</th>
+          <th>Status</th>
+          <th>Version</th>
+          <th class="num">Requests today</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for n in nodes %}
+        <tr>
+          <td><strong><code>{{ n.name }}</code></strong></td>
+          <td>{{ n.region }}</td>
+          <td><span class="tag tag-{{ n.status }}">{{ n.status }}</span></td>
+          <td class="muted">{{ n.version }}</td>
+          <td class="num">{{ "{:,}".format(n.requests_today) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>No gateway nodes yet</strong>
+    Gateway nodes added to your fleet will appear here.
+  </div>
+  {% endif %}
+</div>
+
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Recent activity</h2>
+    <a class="btn btn-ghost btn-sm" href="/activity">View all activity</a>
+  </div>
+  {% if activity %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in activity %}
+        <tr>
+          <td class="nowrap muted">{{ e.created_at|relative_time }}</td>
+          <td>{{ e.actor_email or 'system' }}</td>
+          <td><code>{{ e.action }}</code></td>
+          <td>{{ e.detail or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>No activity yet</strong>
+    Events will appear here as your team manages the gateway fleet.
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Notifications</h2>
+    <a class="btn btn-ghost btn-sm" href="/notifications">Open inbox</a>
+  </div>
+  {% if unread %}
+  <p>You have <strong>{{ unread }}</strong> unread notification{{ 's' if unread != 1 else '' }} waiting for you.</p>
+  {% else %}
+  <p class="muted">You&rsquo;re all caught up.</p>
+  {% endif %}
+  <div class="card-foot muted">
+    Signed in as <span class="role-badge tag tag-{{ current_membership.role }}">{{ current_membership.role }}</span> &middot; {{ current_user.email }}
+  </div>
+</div>
+{% endblock %}
