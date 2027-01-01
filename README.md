@@ -1,104 +1,107 @@
 # LiveTestingApp
 
-A collection of intentionally vulnerable, simulated applications for local security practice. These are training labs, not the real services they are based on.
+A set of intentionally vulnerable apps for practicing security testing locally. These are just mock setups for learning, not the real services.
 
-## Repository layout
+## Folder Structure
 
-Labs are grouped by topic: each category directory contains separate lab directories, using the pattern category/lab-name.
+Labs are sorted by topic like this: `category/lab-name`.
 
-Every lab is launched from its own directory with start.py. To see the available launchers:
+Each lab runs from its own folder using `start.py`. To list all available labs:
 
-Windows PowerShell:
-~~~powershell
+**Windows (PowerShell):**
+```powershell
 Get-ChildItem -Recurse -File -Filter start.py | ForEach-Object { $_.DirectoryName }
-~~~
+```
 
-macOS/Linux:
-~~~sh
+**macOS / Linux:**
+```sh
 find . -type f -name start.py -not -path './.git/*' -exec dirname {} \;
-~~~
+```
 
-Each directory containing start.py is an independent lab. Run it using the general steps below. Check the lab directory for a README.md if it has lab-specific notes or optional features.
+Every folder that has a `start.py` works on its own. If a lab has a `README.md` inside, check it for any extra notes or features.
 
-## Clone the repository
+## Getting the Code
 
-With Git:
-~~~sh
-git clone https://github.com/doctornew22/LiveTestingApp.git
+Clone it with Git:
+```sh
+git clone [https://github.com/doctornew22/LiveTestingApp.git](https://github.com/doctornew22/LiveTestingApp.git)
 cd LiveTestingApp
-~~~
+```
 
-Without Git, use GitHub’s **Code → Download ZIP**, extract the archive, and open the extracted repository folder.
+Or just click **Code -> Download ZIP** on GitHub, unzip it, and open the folder.
 
-## Set up Python
+## Python Setup
 
-Create one virtual environment at the repository root.
+Set up one virtual environment in the root folder so you don't have to make one for every lab.
 
-Windows PowerShell:
-~~~powershell
+**Windows (PowerShell):**
+```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-~~~
+```
 
-macOS/Linux:
-~~~sh
+**macOS / Linux:**
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
-~~~
+```
 
-## Select a lab
+## Picking a Lab & Installing Packages
 
-From the repository root, replace the example value with the directory path printed by the discovery command:
-~~~powershell
-$labPath = "category\lab-name"
-Set-Location $labPath
-~~~
+Go into the lab folder you want to run (replace `category/lab-name` with the path you found earlier):
 
-Install the lab’s dependencies from its directory. Current Flask labs without a requirements.txt use the fallback shown here.
+**Windows (PowerShell):**
+```powershell
+Set-Location "category\lab-name"
+```
 
-Windows PowerShell:
-~~~powershell
+**macOS / Linux:**
+```sh
+cd category/lab-name
+```
+
+Then install what it needs. If a Flask lab doesn't have a `requirements.txt` yet, these commands will just install Flask.
+
+**Windows (PowerShell):**
+```powershell
 if (Test-Path requirements.txt) {
     python -m pip install -r requirements.txt
 } else {
     python -m pip install Flask
 }
-~~~
+```
 
-macOS/Linux:
-~~~sh
+**macOS / Linux:**
+```sh
 if [ -f requirements.txt ]; then
   python -m pip install -r requirements.txt
 else
   python -m pip install Flask
 fi
-~~~
+```
 
-New labs should include requirements.txt so their dependencies are explicit.
+## Running a Lab
 
-## Run a lab
-
-From the selected lab directory:
-~~~sh
+Inside the lab folder, run:
+```sh
 python start.py
-~~~
+```
 
-Open the local URLs printed by the launcher. It may start the main app and supporting services such as a mock mailbox or practice arena. Keep the terminal open; press Ctrl+C to stop the services.
+The terminal will print the local URLs—just open them in your browser. Some labs also spin up helper services (like a fake mailbox) alongside the main app. Leave the terminal running while you work, and hit `Ctrl+C` when you're done.
 
-If a lab has a scripts/ directory, use only instructions documented for that lab and keep all target URLs on your own local machine. PoC commands and reset files can differ, so this guide intentionally does not list lab-specific commands or filenames.
+If a lab has a `scripts/` folder, stick to whatever is in that lab's own README and keep everything pointed at localhost. PoC commands and reset files are different for each lab, so I didn't list them here.
 
-## Adding future labs
+## Adding New Labs
 
-To keep this root guide stable, add each new lab under a category directory and include:
+If you add a new lab under a category folder, include these three files:
+- `start.py` to launch it
+- `requirements.txt` for its dependencies
+- `README.md` explaining what it is, how to run it, any local PoC steps, and how to reset it
 
-- start.py as the standard launcher;
-- README.md with its purpose, setup, run steps, local-only PoC instructions (if any), and reset guidance;
-- requirements.txt listing that lab’s dependencies.
+Please don't commit generated databases, logs, caches, local state files, or credentials.
 
-Do not commit generated databases, local state, credentials, caches, or logs.
+## Warning
 
-## Safety
+These apps are vulnerable on purpose, and some of them might listen on all network interfaces. Only run them on your own machine or a trusted local network—never put them online or point any test scripts at real websites.
 
-These applications are intentionally vulnerable. Their web servers may bind to all network interfaces; run them only in a trusted environment and do not expose them to the internet or an untrusted network. Never point a practice script at a third-party service.
-
-Generated data is lab-specific. Follow that lab’s reset instructions and remove only its named generated files—not source files.
+To reset a lab, follow its own README and only delete the generated files it mentions (not the source code).
