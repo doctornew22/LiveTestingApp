@@ -4,7 +4,7 @@ A collection of intentionally vulnerable, simulated applications for local secur
 
 ## Repository layout
 
-Labs are grouped by topic: each category directory contains separate lab directories, using the pattern category/lab-name. This guide deliberately does not enumerate individual labs, so new labs can be added without editing the root README.
+Labs are grouped by topic: each category directory contains separate lab directories, using the pattern category/lab-name.
 
 Every lab is launched from its own directory with start.py. To see the available launchers:
 
