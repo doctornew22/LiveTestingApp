@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Search results for "{{ q }}" — OrbitPay Business{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Search</h1>
+  <span class="sub">Results for "{{ q }}"</span>
+</div>
+
+{% if not q %}
+<div class="empty-state">Enter a search term above to find members, invoices, or activity.</div>
+{% elif results and (results.members or results.invoices or results.activity) %}
+
+  {% if results.members %}
+  <div class="card">
+    <div class="card-header"><h3>Members</h3></div>
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+      <tbody>
+        {% for m in results.members %}
+        <tr><td>{{ m.name }}</td><td>{{ m.email }}</td><td><span class="role-badge role-{{ m.role }}">{{ m.role }}</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if results.invoices %}
+  <div class="card">
+    <div class="card-header"><h3>Invoices</h3></div>
+    <table class="data-table">
+      <thead><tr><th>Number</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for inv in results.invoices %}
+        <tr><td>{{ inv.number }}</td><td>{{ inv.customer }}</td><td>{{ inv.amount_kobo | kobo }}</td><td><span class="badge badge-{{ inv.status }}">{{ inv.status }}</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if results.activity %}
+  <div class="card">
+    <div class="card-header"><h3>Activity</h3></div>
+    <table class="data-table">
+      <thead><tr><th>Action</th><th>Detail</th><th class="num">Time</th></tr></thead>
+      <tbody>
+        {% for ev in results.activity %}
+        <tr><td>{{ ev.action }}</td><td>{{ ev.detail }}</td><td class="num">{{ ev.created_at | relative_time }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+{% else %}
+<div class="empty-state">No matches found for "{{ q }}".</div>
+{% endif %}
+{% endblock %}

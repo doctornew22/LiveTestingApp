@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in — OrbitPay Business</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-body">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="logo-mark">OP</span>
+        <span>OrbitPay Business</span>
+      </div>
+      <h1>Sign in to your merchant wallet</h1>
+      <p class="auth-sub">Collect payments, hold your balance, pay out.</p>
+      <div class="form-error" id="form-error" hidden></div>
+      <form id="login-form">
+        <label for="userEmail">Email</label>
+        <input type="email" id="userEmail" name="userEmail"
+               autocomplete="username" placeholder="you@company.com" required>
+        <label for="userPassword">Password</label>
+        <input type="password" id="userPassword" name="userPassword"
+               autocomplete="current-password" required>
+        <button type="submit" class="btn btn-block">Sign in</button>
+      </form>
+      <p class="auth-alt">No account yet? <a href="/register">Create one</a></p>
+    </div>
+  </div>
+  <div id="lab-status-badge"></div>
+  <script src="/static/login.js"></script>
+  <script src="/static/lab_poll.js"></script>
+</body>
+</html>

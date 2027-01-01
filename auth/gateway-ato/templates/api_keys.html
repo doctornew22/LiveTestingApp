@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}API keys — OrbitPay Business{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>API keys</h1>
+  {% if can_manage %}
+  <button class="btn btn-sm" id="create-key-btn">Create live key</button>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Live keys</h2>
+  </div>
+  {% if keys %}
+  <table class="data-table" id="keys-table">
+    <thead>
+      <tr>
+        <th>Label</th>
+        <th>Prefix</th>
+        <th>Created</th>
+        <th>Last used</th>
+        {% if can_manage %}<th class="num">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for k in keys %}
+      <tr data-key-id="{{ k.id }}">
+        <td>{{ k.label }}</td>
+        <td><code class="code-chip">{{ k.key_prefix }}…</code></td>
+        <td>{{ k.created_at | relative_time }}</td>
+        <td>{{ k.last_used_at | relative_time if k.last_used_at else "Never" }}</td>
+        {% if can_manage %}
+        <td class="num">
+          <button class="btn btn-ghost btn-sm btn-revoke" style="color: var(--danger);">Revoke</button>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">No active API keys found.</div>
+  {% endif %}
+</div>
+
+<div id="key-modal" class="modal-backdrop" hidden>
+  <div class="modal-panel card">
+    <div class="card-header">
+      <h2>Create API key</h2>
+      <button class="btn btn-ghost btn-sm" id="close-key">×</button>
+    </div>
+    <form id="key-form">
+      <label for="keyLabel">Label</label>
+      <input type="text" id="keyLabel" name="label" placeholder="e.g. Mobile App" required>
+      <p class="field-hint">Use a descriptive label to identify where this key is used.</p>
+      <button type="submit" class="btn btn-block" id="save-key-btn">Generate key</button>
+    </form>
+    <div id="key-reveal" hidden>
+      <p class="field-hint">Copy this key now. For security, we won't show it again.</p>
+      <div class="code-chip" id="new-key-value" style="padding: 12px; margin: 12px 0; display: block; word-break: break-all; font-size: 14px;"></div>
+      <button class="btn btn-block" id="done-key">Done</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/api_keys.js"></script>
+{% endblock %}

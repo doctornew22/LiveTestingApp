@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Notifications — OrbitPay Business{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Notifications</h1>
+  {% if unread > 0 %}
+  <button class="btn btn-ghost btn-sm" id="mark-all-read">Mark all as read</button>
+  {% endif %}
+</div>
+
+<div class="card">
+  {% if notifications %}
+  <ul class="event-list" id="notif-list">
+    {% for n in notifications %}
+    <li class="{% if not n.read %}notif-unread{% endif %}" data-id="{{ n.id }}">
+      <div style="flex: 1;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="event-action">{{ n.title }}</span>
+          {% if not n.read %}<span class="dot-unread"></span>{% endif %}
+        </div>
+        <div class="event-detail" style="white-space: normal; margin-top: 4px;">{{ n.body }}</div>
+      </div>
+      <div style="text-align: right;">
+        <div class="event-time">{{ n.created_at | relative_time }}</div>
+        {% if not n.read %}
+        <button class="btn btn-ghost btn-sm btn-read" style="margin-top: 8px; font-size: 11px; padding: 2px 6px;">Mark read</button>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty-state">You have no notifications.</div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/notifications.js"></script>
+{% endblock %}

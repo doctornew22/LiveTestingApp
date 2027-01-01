@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — OrbitPay Business{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <span class="sub">Welcome back, {{ user.name.split()[0] }} — {{ org.name }}</span>
+</div>
+
+<div class="stat-grid">
+  <div class="card stat-tile">
+    <span class="stat-label">Available balance</span>
+    <span class="stat-value">{{ org.balance_kobo | kobo }}</span>
+    <span class="stat-foot">Settles to {{ org.payout_account_reference }}</span>
+  </div>
+  <div class="card stat-tile">
+    <span class="stat-label">Pending invoices</span>
+    <span class="stat-value">{{ pending_count }}</span>
+    <span class="stat-foot">{{ pending_kobo | kobo }} awaiting payment</span>
+  </div>
+  <div class="card stat-tile">
+    <span class="stat-label">Overdue invoices</span>
+    <span class="stat-value">{{ overdue_count }}</span>
+    <span class="stat-foot">{{ overdue_kobo | kobo }} past due</span>
+  </div>
+  <div class="card stat-tile">
+    <span class="stat-label">Team members</span>
+    <span class="stat-value">{{ members | length }}</span>
+    <span class="stat-foot"><a href="/notifications">{{ unread }} unread notification{{ "s" if unread != 1 else "" }}</a></span>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2>Recent activity</h2>
+      <a class="btn btn-ghost btn-sm" href="/activity">View all</a>
+    </div>
+    {% if activity %}
+    <ul class="event-list">
+      {% for ev in activity %}
+      <li>
+        <span class="event-action">{{ ev.action }}</span>
+        <span class="event-detail">{{ ev.detail or "" }}</span>
+        <span class="event-time">{{ ev.created_at | relative_time }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state">No activity yet — events appear here as your team uses the wallet.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Notifications</h2>
+      <a class="btn btn-ghost btn-sm" href="/notifications">View all</a>
+    </div>
+    {% if notifs %}
+    <ul class="event-list">
+      {% for n in notifs %}
+      <li>
+        <span class="event-action">{{ n.title }}{% if not n.read %}<span class="dot-unread" title="Unread"></span>{% endif %}</span>
+        <span class="event-detail">{{ n.body }}</span>
+        <span class="event-time">{{ n.created_at | relative_time }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty-state">You're all caught up — no notifications right now.</div>
+    {% endif %}
+  </div>
+</div>
+
+{% if can_see_billing %}
+<div class="card">
+  <div class="card-header">
+    <h2>Recent invoices</h2>
+    <a class="btn btn-ghost btn-sm" href="/billing">Open billing</a>
+  </div>
+  {% if invoices %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Invoice</th>
+        <th>Customer</th>
+        <th class="num">Amount</th>
+        <th>Status</th>
+        <th class="num">Issued</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in invoices %}
+      <tr>
+        <td>{{ inv.number }}</td>
+        <td>{{ inv.customer }}</td>
+        <td class="num">{{ inv.amount_kobo | kobo }}</td>
+        <td><span class="badge badge-{{ inv.status }}">{{ inv.status }}</span></td>
+        <td class="num">{{ inv.issued_at | relative_time }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">No invoices yet — they'll show up here once you start collecting payments.</div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

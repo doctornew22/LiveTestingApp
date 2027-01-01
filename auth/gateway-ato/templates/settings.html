@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Organization settings — OrbitPay Business{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Organization settings</h1>
+  <span class="sub">Manage {{ org.name }} profile and payouts</span>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2>General</h2>
+    </div>
+    <form id="settings-form">
+      <div class="form-error" id="form-error" hidden></div>
+      <label for="orgName">Organization name</label>
+      <input type="text" id="orgName" name="orgName" value="{{ org.name }}" required>
+      
+      <label for="orgId">Organization ID</label>
+      <input type="text" id="orgId" value="{{ org.id }}" readonly>
+      <p class="field-hint">Your unique identifier for support and API requests.</p>
+      
+      <button type="submit" class="btn" id="save-settings-btn">Save changes</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Payout preference</h2>
+    </div>
+    <div class="security-list">
+      <div class="security-row">
+        <dt>Settlement account</dt>
+        <dd>{{ org.payout_account_reference }}</dd>
+      </div>
+      <div class="security-row">
+        <dt>Schedule</dt>
+        <dd>Weekly (Monday)</dd>
+      </div>
+      <div class="security-row">
+        <dt>Minimum threshold</dt>
+        <dd>₦10,000.00</dd>
+      </div>
+    </div>
+    <p class="field-hint" style="margin-top: 12px;">Payout settings are locked while an active settlement is in progress. Contact support to change your bank details.</p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/settings.js"></script>
+{% endblock %}

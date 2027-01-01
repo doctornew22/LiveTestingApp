@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Profile — OrbitPay Business{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Profile</h1>
+  <span class="sub">Your account on {{ user.org_name }}</span>
+</div>
+
+<div class="profile-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2>Personal information</h2>
+    </div>
+    <form id="profile-form">
+      <div class="form-error" id="form-error" hidden></div>
+      <label for="name">Full name</label>
+      <input type="text" id="name" name="name" value="{{ user.name }}" required>
+      <label for="phone">Phone</label>
+      <input type="tel" id="phone" name="phone" value="{{ user.phone or '' }}"
+             placeholder="+234 800 000 0000">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="{{ user.email }}" readonly>
+      <p class="field-hint">Email is your sign-in identity and can't be changed here.</p>
+      <button type="submit" class="btn" id="save-btn">Save changes</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Account security</h2>
+    </div>
+    <dl class="security-list">
+      <div class="security-row">
+        <dt>Role</dt>
+        <dd><span class="role-badge role-{{ user.role }}">{{ user.role }}</span></dd>
+      </div>
+      <div class="security-row">
+        <dt>Organization</dt>
+        <dd>{{ user.org_name }}</dd>
+      </div>
+      <div class="security-row">
+        <dt>Member since</dt>
+        <dd>{{ user.created_at | relative_time }}</dd>
+      </div>
+      <div class="security-row">
+        <dt>Support verification code</dt>
+        <dd><code class="code-chip">{{ user.support_verification_code }}</code></dd>
+      </div>
+    </dl>
+    <p class="field-hint">Read this code to OrbitPay support to verify your identity.
+    Never share it with anyone you don't trust.</p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/profile.js"></script>
+{% endblock %}

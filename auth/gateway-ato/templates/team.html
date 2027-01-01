@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Team members — OrbitPay Business{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Team members</h1>
+  {% if can_invite %}
+  <button class="btn btn-sm" id="invite-btn">Invite member</button>
+  {% endif %}
+</div>
+
+<div class="card">
+  <table class="data-table" id="team-table">
+    <thead>
+      <tr>
+        <th>Member</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Joined</th>
+        {% if can_manage %}<th class="num">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      <tr data-user-id="{{ m.id }}" data-email="{{ m.email }}">
+        <td>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="avatar">{{ m.name.split()[0][0] }}{{ m.name.split()[1][0] if m.name.split()|length > 1 else "" }}</span>
+            <span>{{ m.name }}</span>
+          </div>
+        </td>
+        <td>{{ m.email }}</td>
+        <td><span class="role-badge role-{{ m.role }}">{{ m.role }}</span></td>
+        <td>{{ m.joined_at | relative_time }}</td>
+        {% if can_manage %}
+        <td class="num">
+          {% if m.id != current_user.id and m.role != 'owner' %}
+          <div style="display: flex; justify-content: flex-end; gap: 4px;">
+            <button class="btn btn-ghost btn-sm btn-role" title="Change role">Role</button>
+            <button class="btn btn-ghost btn-sm btn-remove" style="color: var(--danger);" title="Remove member">×</button>
+          </div>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if can_invite %}
+<div id="invite-modal" class="modal-backdrop" hidden>
+  <div class="modal-panel card">
+    <div class="card-header">
+      <h2>Invite team member</h2>
+      <button class="btn btn-ghost btn-sm" id="close-invite">×</button>
+    </div>
+    <form id="invite-form">
+      <div class="form-error" id="invite-error" hidden></div>
+      <label for="invName">Full name</label>
+      <input type="text" id="invName" name="name" required>
+      <label for="invEmail">Email address</label>
+      <input type="email" id="invEmail" name="email" required>
+      <label for="invRole">Role</label>
+      <select id="invRole" name="role">
+        <option value="member">Member</option>
+        <option value="admin">Admin</option>
+      </select>
+      <p class="field-hint">Invited members receive a temporary password they must change on first login.</p>
+      <button type="submit" class="btn btn-block" id="send-invite-btn">Send invitation</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div id="role-modal" class="modal-backdrop" hidden>
+  <div class="modal-panel card">
+    <div class="card-header">
+      <h2>Change role</h2>
+      <button class="btn btn-ghost btn-sm" id="close-role">×</button>
+    </div>
+    <p class="field-hint" id="role-target-text"></p>
+    <form id="role-form">
+      <input type="hidden" id="roleUserId">
+      <label for="newRole">New role</label>
+      <select id="newRole" name="role">
+        <option value="member">Member</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button type="submit" class="btn btn-block" id="save-role-btn">Update role</button>
+    </form>
+    {% if can_manage %}
+    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-soft);">
+      <button class="btn btn-danger btn-block btn-sm" id="transfer-btn">Transfer ownership</button>
+      <p class="field-hint" style="margin-top: 8px;">Warning: Transferring ownership will demote you to Admin.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/team.js"></script>
+{% endblock %}
