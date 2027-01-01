@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Activity — {{ current_org.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Activity log</h1>
+    <p class="muted">
+      {% if role == 'member' %}Your recent activity in {{ current_org.name }}.
+      {% else %}Organization-wide events in {{ current_org.name }}.{% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="card card-flush">
+  {% if events %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td class="nowrap muted">{{ e.created_at|relative_time }}</td>
+          <td>{{ e.actor_email or 'system' }}</td>
+          <td><code>{{ e.action }}</code></td>
+          <td>{{ e.detail or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>No activity yet</strong>
+    Events will appear here as your team works in VeriDock.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

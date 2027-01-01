@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Profile — {{ current_user.name }} · {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Profile</h1>
+    <p class="muted">Manage your personal details and account security.</p>
+  </div>
+</div>
+
+{% if updated %}
+<div class="notice-banner">Your profile has been updated.</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-head">
+    <h2>Your account</h2>
+    <span class="tag tag-{{ role }} role-badge">{{ role }}</span>
+  </div>
+  <div class="kv">
+    <div class="k">Full name</div><div>{{ current_user.name }}</div>
+    <div class="k">Work email</div><div>{{ current_user.email }}</div>
+    <div class="k">Phone</div><div>{{ current_user.phone or "Not provided" }}</div>
+    <div class="k">Organization</div><div>{{ current_org.name }} <span class="muted">({{ current_org.account_code }})</span></div>
+    <div class="k">Member since</div><div>{{ current_user.created_at|relative_time }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Edit profile</h2>
+  <form method="post" action="/profile/update" id="profile-form">
+    <div class="form-grid">
+      <label>Full name
+        <input type="text" name="fullName" value="{{ current_user.name }}" required />
+      </label>
+      <label>Work email
+        <input type="email" value="{{ current_user.email }}" readonly />
+      </label>
+      <label>Phone
+        <input type="tel" name="phone" value="{{ current_user.phone or '' }}" placeholder="(312) 555-0100" />
+      </label>
+      <label>Access level
+        <select name="accessLevel" id="access-level" {% if role != 'owner' %}disabled{% endif %}>
+          <option value="member" {% if role == 'member' %}selected{% endif %}>Member</option>
+          <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admin</option>
+          <option value="owner" {% if role == 'owner' %}selected{% endif %}>Owner</option>
+        </select>
+      </label>
+    </div>
+    <p class="hint">Only organization owners can change access levels. Role changes are managed on the Team members page.</p>
+    <div class="btn-row">
+      <button type="submit" class="btn-primary">Save changes</button>
+      <span class="muted small">Your email address is used for sign-in and cannot be edited here.</span>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Account security</h2>
+  <div class="kv">
+    <div class="k">Role</div><div><span class="tag tag-{{ role }} role-badge">{{ role }}</span></div>
+    <div class="k">Status</div><div><span class="tag tag-active">Active</span></div>
+    <div class="k">Sign-in email</div><div>{{ current_user.email }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>API access token</h2>
+    <button type="button" class="btn btn-secondary btn-sm" id="copy-token-btn" data-copy-target="api-token">Copy token</button>
+  </div>
+  <p class="muted">Use this token with the VeriDock document API. Treat it like a password.</p>
+  <div class="token-box">
+    <code id="api-token">{{ token }}</code>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="/static/profile.js"></script>
+{% endblock %}

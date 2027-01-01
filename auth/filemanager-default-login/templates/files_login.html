@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vault File Manager · Sign in</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page files-page">
+  <div class="auth-simple">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="logo">VD</span> Vault File Manager</div>
+      <h1>File manager sign-in</h1>
+      <p class="lead">Use your Vault File Manager account to browse and manage the documents stored in the organization&rsquo;s vault.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="post" action="/files/login">
+        <label>Username
+          <input type="text" name="fm_username" value="{{ username or '' }}" placeholder="Username" autocomplete="username" required />
+        </label>
+        <label>Password
+          <input type="password" name="fm_password" placeholder="Password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn-block">Sign in</button>
+      </form>
+      <p class="auth-foot"><a href="/login">Back to VeriDock</a></p>
+      <p class="auth-foot muted small"><a href="/files/admin-login">Administrator sign-in</a></p>
+    </div>
+  </div>
+</body>
+</html>

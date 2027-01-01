@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Admin console — {{ product_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Admin console</h1>
+    <p class="muted">Platform operations for {{ org.name }}.</p>
+  </div>
+  <div class="page-actions">
+    <span class="tag tag-owner">Platform administrator</span>
+  </div>
+</div>
+
+<div class="console-banner">
+  <div>
+    <h2>Operations console</h2>
+    <p>Restricted platform-level tools. Access is limited to the VeriDock Operations team.</p>
+  </div>
+  <a class="btn btn-secondary" href="/dashboard">Back to dashboard</a>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Console credentials</h2>
+    <span class="muted small">Operator: {{ current_user.name }}</span>
+  </div>
+  <div class="secret-card">
+    <div>
+      <div class="secret-label">Operations console reference</div>
+      <div class="secret-value">{{ console_ref }}</div>
+    </div>
+    <span class="muted small">Quote this reference when contacting the on-call rotation.</span>
+  </div>
+  <div class="card-foot muted">
+    Keep this reference inside VeriDock Operations. It is not shown to customer organizations.
+  </div>
+</div>
+
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Operations queue</h2>
+    <span class="muted small">{{ documents|length }} recent item{{ 's' if documents|length != 1 else '' }}</span>
+  </div>
+  {% if documents %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Reference</th><th>Document</th><th>Subject</th><th>Status</th><th>Submitted</th></tr>
+      </thead>
+      <tbody>
+        {% for d in documents %}
+        <tr>
+          <td><code>{{ d.ref_no }}</code></td>
+          <td>{{ d.title }}<span class="sub">{{ d.doc_type }} &middot; {{ d.submitted_by }}</span></td>
+          <td>{{ d.subject_name }}</td>
+          <td><span class="tag tag-{{ d.status }}">{{ d.status.replace('_', ' ') }}</span></td>
+          <td class="muted nowrap">{{ d.submitted_at|relative_time }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>Operations queue is clear</strong>
+    New platform-level items will appear here.
+  </div>
+  {% endif %}
+</div>
+
+<div class="card card-flush">
+  <div class="card-head">
+    <h2>Recent operations activity</h2>
+  </div>
+  {% if events %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td class="muted nowrap">{{ e.created_at|relative_time }}</td>
+          <td>{{ e.actor_email or 'system' }}</td>
+          <td><code>{{ e.action }}</code></td>
+          <td>{{ e.detail or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <strong>No operations activity yet</strong>
+    Platform events will be listed here.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

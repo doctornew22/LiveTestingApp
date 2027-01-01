@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in · VeriDock</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <section class="auth-hero">
+      <div>
+        <div class="auth-brand"><span class="logo">VD</span> VeriDock</div>
+        <h2>Identity documents, verified in one shared workspace.</h2>
+        <p>VeriDock gives compliance teams one place to collect identity documents, route them for review, and keep every decision audit-ready.</p>
+        <ul class="hero-points">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Collect passports, national IDs, and proof of address in one queue
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Route reviews by document type and risk level
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            Role-based access for owners, admins, and members
+          </li>
+        </ul>
+      </div>
+      <div class="hero-foot">Identity-document collection and verification for compliance teams.</div>
+    </section>
+
+    <section class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="lead">Sign in to your organization&rsquo;s VeriDock workspace.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="post" action="/login">
+        <label>Work email
+          <input type="email" name="email" value="{{ email or '' }}" placeholder="you@company.com" autocomplete="email" required />
+        </label>
+        <label>Password
+          <input type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn-block">Sign in to VeriDock</button>
+      </form>
+      <p class="auth-foot">New to VeriDock? <a href="/register">Create an account</a></p>
+      <p class="auth-foot muted small">Legacy module: <a href="/files/login">Vault File Manager</a></p>
+    </section>
+  </div>
+</body>
+</html>

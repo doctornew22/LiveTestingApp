@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vault File Manager · Administrator sign-in</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page files-page">
+  <div class="auth-simple">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="logo">VD</span> Vault File Manager</div>
+      <h1>Administrator sign-in</h1>
+      <p class="lead">Administrator accounts unlock the server-administration view of the Vault File Manager.</p>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="post" action="/files/admin-login">
+        <label>Administrator username
+          <input type="text" name="fm_username" value="{{ username or '' }}" placeholder="Administrator username" autocomplete="username" required />
+        </label>
+        <label>Password
+          <input type="password" name="fm_password" placeholder="Password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn-block">Sign in as administrator</button>
+      </form>
+      <p class="auth-foot"><a href="/files/login">Standard file-manager sign-in</a></p>
+    </div>
+  </div>
+</body>
+</html>

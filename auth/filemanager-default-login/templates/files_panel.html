@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vault File Manager · Files</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="files-page">
+  <header class="files-topbar">
+    <div class="files-brand">
+      <span class="logo">VD</span>
+      <div>
+        <strong>Vault File Manager</strong>
+        <span class="muted small">VeriDock legacy vault module</span>
+      </div>
+    </div>
+    <div class="files-user">
+      <span class="tag tag-{{ fu.role }} role-badge">{{ fu.role }}</span>
+      <span class="muted small">{{ fu.username }}</span>
+      {% if fu.role == 'admin' %}
+      <a class="btn btn-secondary btn-sm" href="/files/admin/">Server administration</a>
+      {% endif %}
+      <form method="post" action="/files/logout" class="inline-form">
+        <button type="submit" class="btn btn-ghost btn-sm">Sign out</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="files-main">
+    {% if notice %}<div class="notice-banner">{{ notice }}</div>{% endif %}
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+    <div class="page-head">
+      <div>
+        <h1>Vault files</h1>
+        <p class="muted">{{ files|length }} file{{ 's' if files|length != 1 else '' }} in <code>/srv/veridock/vault</code></p>
+      </div>
+    </div>
+
+    <div class="card card-flush">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Size</th>
+              <th>Updated</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in files %}
+            <tr>
+              <td><strong>{{ f.name }}</strong></td>
+              <td class="muted nowrap">{{ f.content|fmt_bytes }}</td>
+              <td class="muted nowrap">{{ f.updated_at|relative_time }}</td>
+              <td>
+                <div class="btn-row">
+                  <a class="btn btn-secondary btn-sm" href="/files/view/{{ f.id }}">Open</a>
+                  <a class="btn btn-ghost btn-sm" href="/files/download/{{ f.id }}">Download</a>
+                  <form class="inline-form js-file-confirm" method="post" action="/files/delete/{{ f.id }}"
+                        data-confirm-message="Delete {{ f.name }} from the vault?">
+                    <button type="submit" class="btn btn-ghost btn-sm danger-text">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4"><div class="empty-state"><strong>The vault is empty</strong>Upload a file to get started.</div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Upload a file</h2>
+      <form method="post" action="/files/upload">
+        <div class="form-grid">
+          <label>File name
+            <input type="text" name="name" placeholder="new-document.txt" required maxlength="80" />
+          </label>
+        </div>
+        <label>Content
+          <textarea name="content" rows="5" placeholder="Paste the file contents here"></textarea>
+        </label>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Upload file</button>
+          <span class="muted small">Text files up to the module limit are stored in the vault root.</span>
+        </div>
+      </form>
+    </div>
+  </main>
+  <script src="/static/files.js"></script>
+</body>
+</html>

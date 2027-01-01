@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vault File Manager · Server administration</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="files-page">
+  <header class="files-topbar">
+    <div class="files-brand">
+      <span class="logo">VD</span>
+      <div>
+        <strong>Vault File Manager</strong>
+        <span class="muted small">VeriDock legacy vault module</span>
+      </div>
+    </div>
+    <div class="files-user">
+      <span class="tag tag-{{ fu.role }} role-badge">{{ fu.role }}</span>
+      <span class="muted small">{{ fu.username }}</span>
+      <a class="btn btn-secondary btn-sm" href="/files/">File browser</a>
+      <form method="post" action="/files/logout" class="inline-form">
+        <button type="submit" class="btn btn-ghost btn-sm">Sign out</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="files-main">
+    <div class="page-head">
+      <div>
+        <h1>Server administration</h1>
+        <p class="muted">Storage configuration and sync details for this Vault File Manager node.</p>
+      </div>
+      <div class="page-actions">
+        <span class="tag tag-owner">Administrator</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Storage node</h2>
+        <span class="muted small">Operator: {{ fu.username }}</span>
+      </div>
+      <div class="kv">
+        <div class="k">Storage root</div><div><code>{{ cfg.storage_root }}</code></div>
+        <div class="k">Files in vault</div><div>{{ file_count }}</div>
+        <div class="k">Module version</div><div>2.4.1-legacy</div>
+        <div class="k">Account policy</div><div>Built-in account table (configured + bundled defaults)</div>
+      </div>
+    </div>
+
+    <div class="card card-accent">
+      <div class="card-head">
+        <h2>Sync configuration</h2>
+        <span class="tag">Vault sync</span>
+      </div>
+      <div class="kv">
+        <div class="k">Sync direction</div><div>Primary &rarr; archive replica</div>
+        <div class="k">Replica node</div><div><code>vault-eu-02-replica</code></div>
+        <div class="k">Schedule</div><div>Every 15 minutes</div>
+      </div>
+      <div class="section-title">Vault sync reference</div>
+      <div class="secret-card">
+        <div>
+          <div class="secret-label">Vault sync reference</div>
+          <div class="secret-value">{{ cfg.sync_ref }}</div>
+        </div>
+        <span class="muted small">Used by storage engineering when re-pairing the archive replica.</span>
+      </div>
+    </div>
+  </main>
+  <script src="/static/files.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accept invitation · VeriDock</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-simple">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="logo">VD</span> VeriDock</div>
+      {% if error %}
+      <h1>Invitation unavailable</h1>
+      <div class="alert alert-error">{{ error }}</div>
+      <p class="auth-foot"><a href="/login">Go to sign in</a></p>
+      {% else %}
+      <h1>Join {{ org.name }}</h1>
+      <p class="lead"><strong>{{ invitation.email }}</strong> has been invited to join <strong>{{ org.name }}</strong> as {{ invitation.role }}. Set a password to activate your account.</p>
+      <form method="post" action="/accept-invite">
+        <input type="hidden" name="token" value="{{ request.args.get('token', '') }}" />
+        <label>Full name
+          <input type="text" value="{{ invitation.name }}" readonly />
+        </label>
+        <label>Work email
+          <input type="email" value="{{ invitation.email }}" readonly />
+        </label>
+        <label>Password
+          <input type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8" />
+        </label>
+        <button type="submit" class="btn-block">Accept invitation</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
