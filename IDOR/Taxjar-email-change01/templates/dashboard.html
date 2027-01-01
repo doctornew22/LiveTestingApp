@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ current_org.name }}{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Welcome back, {{ current_user.name }}. Here's a snapshot of {{ current_org.name }}.</p>
+
+<div class="card">
+  <h2>Recent invoices</h2>
+  {% if invoices %}
+  <table>
+    <thead><tr><th>Invoice</th><th>Status</th><th>Amount</th><th>Issued</th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+      <tr>
+        <td>{{ inv.inv_no }}</td>
+        <td><span class="tag tag-{{ inv.status }}">{{ inv.status }}</span></td>
+        <td>${{ '%.2f'|format(inv.amount_cents/100) }}</td>
+        <td>{{ inv.issued_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No invoices yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Notifications</h2>
+  {% if unread %}
+  <p>You have <strong>{{ unread }}</strong> unread notification(s). <a href="/notifications">View</a></p>
+  {% else %}
+  <p class="muted">You're all caught up.</p>
+  {% endif %}
+</div>
+{% endblock %}

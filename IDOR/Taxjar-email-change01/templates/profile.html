@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Profile — {{ product_name }}{% endblock %}
+{% block content %}
+<h1>Profile</h1>
+
+<div class="card">
+  <h2>Your account</h2>
+  <table>
+    <tr><th>Name</th><td>{{ current_user.name }}</td></tr>
+    <tr><th>Email</th><td>{{ current_user.email }}</td></tr>
+    <tr><th>Role</th><td><span class="tag">{{ role }}</span></td></tr>
+    <tr><th>Organization</th><td>{{ current_org.name }} ({{ current_org.account_number }})</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>API access token</h2>
+  <p class="muted">Use this token with the partner account-sync and access-grant APIs below.</p>
+  <code class="token">{{ token }}</code>
+  <p class="muted small">Re-issue any time:
+  <code>POST /api/v1/account/token</code> (authenticated).</p>
+</div>
+
+<div class="card">
+  <h2>Developer API</h2>
+  <p class="muted">Ledgerline's partner APIs are Bearer-token protected. Your account
+  number is <code>{{ current_org.account_number }}</code> — in the examples below,
+  substitute any account number to operate on that account.</p>
+  <table>
+    <thead><tr><th>Endpoint</th><th>Method</th><th>Body</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>/accounts/&lt;ACCOUNT_NUMBER&gt;</code></td>
+        <td>POST</td>
+        <td><code>{"email": "new@example.com"}</code></td>
+        <td>Sync the account's owner email (partner onboarding flow)</td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/account-access/&lt;ACCOUNT_NUMBER&gt;/grant</code></td>
+        <td>POST</td>
+        <td><code>{"user_id": 42}</code></td>
+        <td>Grant read access to an accountant on that account</td>
+      </tr>
+      <tr>
+        <td><code>/api/v1/account/token</code></td>
+        <td>POST</td>
+        <td><code>{}</code></td>
+        <td>Re-issue your API token</td>
+      </tr>
+    </tbody>
+  </table>
+  <details>
+    <summary>Example calls (your own account)</summary>
+    <pre>curl -X POST "http://localhost:PORT/accounts/{{ current_org.account_number }}" \
+  -H "Authorization: Bearer {{ token }}" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "owner@example.com"}'
+
+curl -X POST "http://localhost:PORT/api/v1/account-access/{{ current_org.account_number }}/grant" \
+  -H "Authorization: Bearer {{ token }}" \
+  -H "Content-Type: application/json" \
+  -d '{"user_id": 42}'</pre>
+  </details>
+</div>
+{% endblock %}

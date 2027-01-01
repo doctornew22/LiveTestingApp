@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Billing — {{ current_org.name }}{% endblock %}
+{% block content %}
+<h1>Billing</h1>
+
+<div class="card">
+  <h2>Tax registration</h2>
+  <table>
+    <tr><th>Tax Registration Reference</th><td><code>{{ current_org.tax_reg_ref }}</code></td></tr>
+    <tr><th>Total billed</th><td>${{ '%.2f'|format(total_cents/100) }}</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Invoices</h2>
+  {% if invoices %}
+  <table>
+    <thead><tr><th>Invoice number</th><th>Status</th><th>Amount</th><th>Issued</th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+      <tr>
+        <td><code>{{ inv.inv_no }}</code></td>
+        <td><span class="tag tag-{{ inv.status }}">{{ inv.status }}</span></td>
+        <td>${{ '%.2f'|format(inv.amount_cents/100) }}</td>
+        <td>{{ inv.issued_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No invoices yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Notifications — {{ product_name }}{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+
+<div class="card">
+  {% if items %}
+  <table>
+    <thead><tr><th>Message</th><th>Read</th><th>When</th></tr></thead>
+    <tbody>
+    {% for n in items %}
+      <tr>
+        <td>{{ n.body }}</td>
+        <td>{% if n.read %}<span class="tag">read</span>{% else %}<span class="tag tag-due">new</span>{% endif %}</td>
+        <td>{{ n.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No notifications yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

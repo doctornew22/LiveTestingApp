@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Settings — {{ current_org.name }}{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+
+{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+<div class="card">
+  <h2>Organization</h2>
+  <table>
+    <tr><th>Name</th><td>{{ current_org.name }}</td></tr>
+    <tr><th>Account number</th><td><code>{{ current_org.account_number }}</code></td></tr>
+    <tr><th>Your role</th><td><span class="tag">{{ role }}</span></td></tr>
+  </table>
+</div>
+
+{% if role == 'owner' %}
+<div class="card">
+  <h2>Change account email</h2>
+  <p class="muted">The email linked to this account's owner login. Owners only.
+  This updates <code>{{ current_user.email }}</code> on this organization.</p>
+  <form method="post" action="/settings/email">
+    <label>New email
+      <input type="email" name="email" value="{{ current_user.email }}" required
+             pattern="[^@\s]+@[^@\s]+\.[^@\s]+" placeholder="owner@company.com"/>
+    </label>
+    <button type="submit">Update email</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Accountant access</h2>
+  <p class="muted">Third-party accountants and bookkeeping partners with read access to this account.</p>
+  {% if grants %}
+  <table>
+    <thead><tr><th>Granted to</th><th>Since</th></tr></thead>
+    <tbody>
+    {% for g in grants %}
+      <tr><td>{{ g.granted_to_email }}</td><td>{{ g.created_at }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No accountant access grants yet.</p>
+  {% endif %}
+  <form method="post" action="/settings/grant" class="grant-form">
+    <label>Grant read access to an accountant
+      <input type="email" name="email" required placeholder="accountant@firm.com"/>
+    </label>
+    <button type="submit">Grant access</button>
+  </form>
+  <p class="muted small">The accountant must already have a Ledgerline account;
+  after granting, they can open your account in read-only accountant view.</p>
+</div>
+{% endblock %}

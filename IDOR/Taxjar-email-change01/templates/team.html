@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Team — {{ current_org.name }}{% endblock %}
+{% block content %}
+<h1>Team members</h1>
+
+<div class="card">
+  <p class="muted">{{ members|length }} member(s) in {{ current_org.name }}.</p>
+  {% if members %}
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+    <tbody>
+    {% for m in members %}
+      <tr>
+        <td>{{ m.name }}</td>
+        <td>{{ m.email }}</td>
+        <td><span class="tag tag-{{ m.role }}">{{ m.role }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No team members yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

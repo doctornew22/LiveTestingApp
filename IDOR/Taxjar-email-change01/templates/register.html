@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Create account · Ledgerline{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <div class="auth-brand"><span class="logo">LL</span> Ledgerline</div>
+  <h1>Create your account</h1>
+  <p class="muted">We'll email you a one-time code to verify your address.</p>
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  <form method="post">
+    <label>Full name
+      <input type="text" name="name" value="{{ name or '' }}" required />
+    </label>
+    <label>Work email
+      <input type="email" name="email" value="{{ email or '' }}" required />
+    </label>
+    <label>Company / organization
+      <input type="text" name="org_name" value="{{ org_name or '' }}" required />
+    </label>
+    <label>Password
+      <input type="password" name="password" required minlength="8" />
+    </label>
+    <button type="submit">Continue</button>
+  </form>
+  <p class="muted">Already have an account? <a href="/login">Sign in</a></p>
+</div>
+{% endblock %}
